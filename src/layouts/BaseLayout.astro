@@ -42,7 +42,7 @@ const structuredData = post
         url: new URL(config.pages.about.href, config.url).href,
       },
       publisher: { '@type': 'Person', name: config.author },
-      keywords: post.tags.join(', '),
+      ...(post.tags.length > 0 && { keywords: post.tags.join(', ') }),
       inLanguage: config.language,
     }
   : {
@@ -72,7 +72,7 @@ const structuredData = post
       name="robots"
       content={noindex ? 'noindex, nofollow' : 'index, follow'}
     />
-    <link rel="canonical" href={canonical} />
+    {!noindex && <link rel="canonical" href={canonical} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link
       rel="alternate"
@@ -82,7 +82,7 @@ const structuredData = post
     />
     <meta property="og:type" content={post ? 'article' : 'website'} />
     <meta property="og:site_name" content={config.name} />
-    <meta property="og:title" content={title ?? config.name} />
+    <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content={config.locale} />
@@ -103,8 +103,8 @@ const structuredData = post
         />
       </>
     )}
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content={title ?? config.name} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={image} />
     <script is:inline>

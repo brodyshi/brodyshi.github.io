@@ -11,6 +11,10 @@ export const markdown = {
   ],
   copy: '复制代码',
   copied: '已复制',
+  footnotes: {
+    label: '脚注',
+    backLabel: '返回正文',
+  },
   callouts: {
     tip: '提示',
     note: '说明',

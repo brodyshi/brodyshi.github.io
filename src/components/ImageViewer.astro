@@ -60,5 +60,9 @@ import { config } from '../config';
     viewer.addEventListener('click', (event) => {
       if (event.target === viewer) viewer.close();
     });
+    viewer.addEventListener('close', () => {
+      preview.removeAttribute('src');
+      preview.alt = '';
+    });
   }
 </script>

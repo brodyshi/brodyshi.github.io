@@ -8,7 +8,6 @@
     "stylesheet",
     "tabler",
     "vite",
-    "vitepress",
-    "vuejs"
+    "vitepress"
   ]
 }

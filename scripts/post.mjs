@@ -36,6 +36,26 @@ function validateFilename(name) {
   }
 }
 
+function formatTimestamp(date) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en', {
+      timeZone: 'Asia/Shanghai',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23',
+      timeZoneName: 'longOffset',
+    })
+      .formatToParts(date)
+      .map(({ type, value }) => [type, value]),
+  );
+  const offset = parts.timeZoneName.replace('GMT', '') || 'Z';
+  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}:${parts.second}${offset}`;
+}
+
 async function main() {
   const { values, positionals } = parseArgs({
     options: {
@@ -99,10 +119,10 @@ async function main() {
   const filepath = join(dir, filename);
   const frontmatter = stringify(
     { title, description: 'Please provide a summary of the article.' },
-    { customTags: ['timestamp'], lineWidth: 0 },
+    { lineWidth: 0 },
   );
   const draft = `---
-${frontmatter}published: ${new Date().toISOString()}
+${frontmatter}published: ${formatTimestamp(new Date())}
 tags: []
 draft: true
 ---
