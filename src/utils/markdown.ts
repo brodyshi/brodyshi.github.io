@@ -48,6 +48,13 @@ function textContent(node: Readonly<Element>) {
 export const sharedRemarkRehype: RemarkRehypeOptions = {
   footnoteLabel: markdown.footnotes.label,
   footnoteBackLabel: markdown.footnotes.backLabel,
+  footnoteBackContent(_, referenceIndex) {
+    const content: ElementContent[] = [text('↩\uFE0E')];
+    if (referenceIndex > 1) {
+      content.push(element('sup', {}, [text(String(referenceIndex))]));
+    }
+    return content;
+  },
 };
 
 export const rehypeAutolinkHeadingsOptions: AutolinkHeadingsOptions = {
@@ -159,6 +166,23 @@ export const sharedRemarkPlugins = [
   remarkCallouts,
   remarkCodeFences,
 ];
+
+export function rehypeExternalLinks() {
+  return (tree: HastRoot) => {
+    visit(tree, 'element', (node) => {
+      if (node.tagName !== 'a') return;
+      const { href } = node.properties;
+      if (typeof href !== 'string' || !/^(?:https?:)?\/\//i.test(href)) return;
+
+      node.properties.target ??= '_blank';
+      if (node.properties.target !== '_blank') return;
+
+      node.properties.rel = [
+        ...new Set([...(node.properties.rel ?? []), 'noopener', 'noreferrer']),
+      ];
+    });
+  };
+}
 
 export function rehypeVitePressCode() {
   function iconLabel(title: string) {

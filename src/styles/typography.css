@@ -28,6 +28,11 @@
     overflow-x: auto;
   }
 
+  .data-footnote-backref {
+    font-variant-emoji: text;
+    text-decoration: none;
+  }
+
   .sr-only {
     @apply sr-only;
   }
