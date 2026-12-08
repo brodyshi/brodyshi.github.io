@@ -19,6 +19,13 @@ export function postUrl(name: string) {
   return `${config.pages.posts.href}${name}/`;
 }
 
+export function getReadingMinutes(post: Post) {
+  return (
+    (post.rendered?.metadata?.frontmatter as { readingMinutes?: number })
+      ?.readingMinutes ?? 1
+  );
+}
+
 export function tagSlug(name: string) {
   // Escape punctuation that URL parsers or static hosts interpret specially.
   return name.replace(

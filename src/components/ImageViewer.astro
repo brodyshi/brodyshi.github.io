@@ -1,23 +1,92 @@
 ---
+import { IconX } from '@tabler/icons-astro';
+
 import { config } from '../config';
 ---
 
 <dialog
-  class="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden bg-transparent px-2 py-4 open:grid"
+  class="image-viewer fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none cursor-zoom-out grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden bg-transparent px-4 py-14 open:grid sm:p-12"
   aria-label={config.pages.post.viewImage}
   data-image-viewer
 >
-  <img class="max-h-full max-w-full object-contain" alt="" />
+  <button
+    type="button"
+    class="fixed inset-e-4 top-4 z-10 grid size-11 cursor-pointer place-items-center rounded-full bg-white/15 text-white/85 ring-1 ring-white/20 transition-colors hover:bg-white/25 hover:text-white"
+    aria-label={config.pages.post.closeImage}
+    title={config.pages.post.closeImage}
+    data-image-viewer-close
+  >
+    <IconX size={20} aria-hidden="true" />
+  </button>
+  <figure
+    class="grid max-h-full max-w-full grid-rows-[minmax(0,1fr)_auto] justify-items-center gap-3"
+    data-image-viewer-figure
+  >
+    <img class="max-h-full max-w-full cursor-zoom-out object-contain" alt="" />
+    <figcaption
+      class="max-w-prose cursor-auto text-center text-xs leading-relaxed text-white/60 [text-shadow:0_1px_2px_rgb(0_0_0/0.45)] sm:text-sm"
+      data-image-viewer-caption
+      hidden
+    ></figcaption>
+  </figure>
 </dialog>
 
 <style>
   dialog::backdrop {
     background: var(--vp-backdrop-bg-color);
+    backdrop-filter: blur(4px);
   }
 
-  :global(html):has(dialog[open]) {
+  :global(html):has(dialog[data-active]) {
     overflow: hidden;
     scrollbar-gutter: auto;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .image-viewer {
+      opacity: 0;
+      transition:
+        opacity 180ms ease,
+        display 180ms allow-discrete,
+        overlay 180ms allow-discrete;
+    }
+
+    .image-viewer::backdrop {
+      opacity: 0;
+      transition:
+        opacity 180ms ease,
+        display 180ms allow-discrete,
+        overlay 180ms allow-discrete;
+    }
+
+    .image-viewer img {
+      scale: 0.96;
+      transition: scale 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .image-viewer[open] {
+      opacity: 1;
+
+      @starting-style {
+        opacity: 0;
+      }
+    }
+
+    .image-viewer[open]::backdrop {
+      opacity: 1;
+
+      @starting-style {
+        opacity: 0;
+      }
+    }
+
+    .image-viewer[open] img {
+      scale: 1;
+
+      @starting-style {
+        scale: 0.96;
+      }
+    }
   }
 </style>
 
@@ -25,13 +94,41 @@ import { config } from '../config';
   const viewer = document.querySelector<HTMLDialogElement>(
     '[data-image-viewer]',
   );
+  const figure = viewer?.querySelector<HTMLElement>(
+    '[data-image-viewer-figure]',
+  );
   const preview = viewer?.querySelector('img');
+  const caption = viewer?.querySelector<HTMLElement>(
+    '[data-image-viewer-caption]',
+  );
+  const closeButton = viewer?.querySelector<HTMLButtonElement>(
+    '[data-image-viewer-close]',
+  );
 
   if (viewer?.showModal && preview) {
     const label = viewer.getAttribute('aria-label');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const supportsDiscreteTransition = CSS.supports(
+      'transition-behavior',
+      'allow-discrete',
+    );
     const images = document.querySelectorAll<HTMLImageElement>(
       '.vp-doc img:is([src], [srcset])',
     );
+    let lastTrigger: HTMLImageElement | undefined;
+    let resetTimer = 0;
+
+    const reset = () => {
+      window.clearTimeout(resetTimer);
+      resetTimer = 0;
+      delete viewer.dataset.active;
+      preview.removeAttribute('src');
+      preview.alt = '';
+      if (caption) {
+        caption.textContent = '';
+        caption.hidden = true;
+      }
+    };
 
     for (const image of images) {
       if (image.closest('a[href], button')) continue;
@@ -43,9 +140,17 @@ import { config } from '../config';
       if (!image.alt.trim() && label) image.setAttribute('aria-label', label);
 
       const openViewer = () => {
-        image.focus({ preventScroll: true });
-        preview.alt = image.alt;
+        window.clearTimeout(resetTimer);
+        resetTimer = 0;
+        lastTrigger = image;
+        const alt = image.alt.trim();
+        preview.alt = alt;
         preview.src = image.currentSrc || image.src;
+        if (caption) {
+          caption.textContent = alt;
+          caption.hidden = !alt;
+        }
+        viewer.dataset.active = '';
         viewer.showModal();
       };
 
@@ -57,12 +162,35 @@ import { config } from '../config';
       });
     }
 
+    closeButton?.addEventListener('click', () => viewer.close());
     viewer.addEventListener('click', (event) => {
-      if (event.target === viewer) viewer.close();
+      if (
+        event.target === viewer ||
+        event.target === figure ||
+        event.target === preview
+      ) {
+        viewer.close();
+      }
+    });
+    viewer.addEventListener('transitionend', (event) => {
+      if (
+        event.target === viewer &&
+        event.propertyName === 'opacity' &&
+        !viewer.open
+      ) {
+        reset();
+      }
     });
     viewer.addEventListener('close', () => {
-      preview.removeAttribute('src');
-      preview.alt = '';
+      if (reducedMotion.matches || !supportsDiscreteTransition) {
+        reset();
+      } else {
+        resetTimer = window.setTimeout(() => {
+          if (!viewer.open) reset();
+        }, 220);
+      }
+      lastTrigger?.focus({ preventScroll: true });
+      lastTrigger = undefined;
     });
   }
 </script>

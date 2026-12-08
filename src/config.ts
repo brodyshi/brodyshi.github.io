@@ -26,7 +26,6 @@ export const config = {
       postCount: (count: number) => `${count} 篇`,
     },
     post: {
-      back: '全部文章',
       backToTop: '返回顶部',
       readingProgress: '阅读进度',
       published: (date: string) => `发布于 ${date}`,
@@ -37,13 +36,13 @@ export const config = {
       newer: '较新一篇',
       older: '较早一篇',
       viewImage: '查看大图',
+      closeImage: '关闭大图',
     },
     tags: {
       href: '/tags/',
       title: '标签',
       description: '按标签浏览相关文章。',
       empty: '文章发布后，标签会自动出现在这里。',
-      back: '全部标签',
     },
     tag: (name: string) => ({
       title: `${name} · 标签`,

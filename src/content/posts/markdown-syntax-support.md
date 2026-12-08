@@ -1,80 +1,57 @@
 ---
 title: Markdown 语法支持
-description: 本博客基于 VitePress 的主题和文章样式进行开发，这篇文章主要用于介绍对 Markdown 的语法支持和对照真实渲染样式。
+description: 本博客使用 Astro 构建，配合 VitePress 的配色和排版样式进行开发，并集成了 GFM、提示框、Shiki 代码高亮与 KaTeX 数学公式。这篇文章既是写作速查手册，也可直接对照各项语法的实际渲染效果。
 published: 2026-11-13T19:25:25+08:00
+updated: 2026-12-08T10:59:00+08:00
 tags: [Markdown, VitePress]
 draft: false
 ---
 
-本博客基于 [VitePress](https://vitepress.dev/zh/) 的主题和文章样式进行开发。这篇文章主要用于介绍对 Markdown 的语法支持和对照真实渲染样式。
+本博客使用 [Astro](https://astro.build/) 构建，配合 [VitePress](https://vitepress.dev/zh/) 的配色和排版样式进行开发，并集成了 GFM、提示框、Shiki 代码高亮与 KaTeX 数学公式。这篇文章既是写作速查手册，也可直接对照各项语法的实际渲染效果。
 
-每组「输入」是写进 `.md` 文件的源码，「输出」是它的渲染结果。
+## 标题与目录
 
-## 标题和目录
+文章标题本身占一级标题，正文建议从二级标题 `##` 开始。页面会自动收集 `##` 和 `###` 生成「本页目录」，并为所有标题添加可点击复制的 `#` 锚点（例如[跳转到本节标题](#标题与目录)）。
 
-正文可以从二级标题开始。页面会根据 `##` 和 `###` 生成「本页目录」，并为标题加上可以分享的锚点。
+## 基础排版
 
-**输入**
+支持常见 Markdown 与 GFM 扩展语法，包括文本样式、引用、列表、任务列表、链接、图片与脚注。站外链接默认在新标签页打开，独立图片支持点击放大预览，脚注会自动汇总到文末并附带返回链接。
 
-```md
-## 标题和目录
-
-[跳到「标题和目录」](#标题和目录)
-```
-
-**输出**
-
-「标题和目录」就是当前小节的标题，也出现在本页目录中。下面的链接会跳到这个标题。也可以点击标题旁的 `#` 获取带锚点的网址。
-
-[跳到「标题和目录」](#标题和目录)
-
-## 正文排版
-
-在段落之间留一个空行。用 `**文字**` 加粗，用 `_文字_` 写斜体，用 `~~文字~~` 加删除线。行内代码用反引号包起来，引用以 `>` 开头。
-
-用 `- ` 开始无序列表项。在列表标记后加 `[ ]` 或 `[x]`，就可以用复选框表示待完成或已完成的任务。
-
-链接写作 `[链接文字](地址)`，图片写作 `![替代文字](地址)`。
-
-**输入**
+**写法**
 
 ```md
-**粗体**、_斜体_、~~删除线~~和 `行内代码`。
+支持 **粗体**、_斜体_、~~删除线~~、`行内代码`、站内链接如[归档](/posts/)，以及脚注[^footnote]。
 
-> 这是一段引用。
+> 这是一段引用，适合摘录观点或补充背景。
 
-- [归档](/posts/)
-- [标签](/tags/)
-
-发布前检查
-
-- [x] 写好示例
-- [ ] 检查渲染效果
+- 无序列表项
+  - 嵌套子项
+- [x] 已完成任务
+- [ ] 待办任务
 
 ![分享封面](/og.jpg)
+
+[^footnote]: 脚注定义可放在段落后或文末，渲染时会自动编号并归集到底部。
 ```
 
-**输出**
+**效果**
 
-**粗体**、_斜体_、~~删除线~~和 `行内代码`。
+支持 **粗体**、_斜体_、~~删除线~~、`行内代码`、站内链接如[归档](/posts/)，以及脚注[^footnote]。
 
-> 这是一段引用。
+> 这是一段引用，适合摘录观点或补充背景。
 
-- [归档](/posts/)
-- [标签](/tags/)
-
-发布前检查
-
-- [x] 写好示例
-- [ ] 检查渲染效果
+- 无序列表项
+  - 嵌套子项
+- [x] 已完成任务
+- [ ] 待办任务
 
 ![分享封面](/og.jpg)
 
 ## 表格
 
-用 `|` 分隔各列，表头下方用短横线标出各列的对齐方式。`---` 默认左对齐，`:---:` 居中，`---:` 右对齐。
+使用 `|` 分隔各列，表头下方的分隔线控制对齐方式：`---` 默认左对齐，`:---:` 居中，`---:` 右对齐。
 
-**输入**
+**写法**
 
 ```md
 | Fruit  | Color  | Quantity |
@@ -83,126 +60,102 @@ draft: false
 | Banana | Yellow |        8 |
 ```
 
-**输出**
+**效果**
 
 | Fruit  | Color  | Quantity |
 | ------ | :----: | -------: |
 | Apple  |  Red   |       12 |
 | Banana | Yellow |        8 |
 
-## 提示框和折叠块
+## 提示框与折叠块
+
+这类容器以 `:::类型` 开头、另起一行用 `:::` 结尾，内部支持列表、链接、代码等任意 Markdown 语法。
 
 ### 提示框
 
-开头写 `:::`，紧接类型名，例如 `:::tip`。接着写正文，最后另起一行用 `:::` 结束。每种类型都有自己的配色和默认标题。
+支持 `note`（说明）、`info`（信息）、`tip`（提示）、`warning`（注意）和 `danger`（警告）五种类型。在类型后加 `[自定义标题]` 可替换默认标题，加 `{no-title}` 可隐藏标题。
 
-**输入**
-
-```md
-:::note
-用说明框补充背景或解释术语，例如交代某种写法的适用范围。
-:::
-
-:::info
-提示框的正文支持 Markdown，可以写 **粗体**、链接或列表。
-:::
-
-:::tip
-写提示框时，可以在开头和结尾各留一个空行，让它和前后的段落分开。
-:::
-
-:::warning
-如果结尾漏写了 `:::`，后续段落可能也会被包进提示框。
-:::
-
-:::danger
-遇到可能造成数据丢失的操作，可以用警告框把风险放在操作步骤前。
-:::
-```
-
-**输出**
-
-:::note
-用说明框补充背景或解释术语，例如交代某种写法的适用范围。
-:::
-
-:::info
-提示框的正文支持 Markdown，可以写 **粗体**、链接或列表。
-:::
-
-:::tip
-写提示框时，可以在开头和结尾各留一个空行，让它和前后的段落分开。
-:::
-
-:::warning
-如果结尾漏写了 `:::`，后续段落可能也会被包进提示框。
-:::
-
-:::danger
-遇到可能造成数据丢失的操作，可以用警告框把风险放在操作步骤前。
-:::
-
-### 自定义标题和隐藏标题
-
-把标题写在类型名后面的方括号里，例如 `:::tip[自定义标题示例]`。要隐藏提示框的标题，在类型名后加 `{no-title}`。
-
-**输入**
+**写法**
 
 ```md
-:::tip[自定义标题示例]
-这个提示框使用方括号里的「自定义标题示例」作为标题。
+:::tip
+使用默认标题的提示框。
+:::
+
+:::tip[自定义标题]
+方括号内的文字会替换默认标题。
 :::
 
 :::note{no-title}
-加上 `{no-title}` 后，提示框只显示正文。
+加上 `{no-title}` 后仅展示正文内容。
 :::
 ```
 
-**输出**
+**效果**
+
+:::note
+补充背景信息或解释概念，默认标题为「说明」。
+:::
+
+:::info
+展示一般性参考信息，内部支持 **粗体**、[链接](/posts/)和 `行内代码`。
+:::
+
+:::tip
+分享实用技巧或推荐做法，默认标题为「提示」。
+:::
+
+:::warning
+提醒容易忽略的边界条件或注意事项，默认标题为「注意」。
+:::
+
+:::danger
+警示不可逆操作或高风险变更，默认标题为「警告」。
+:::
 
 <!-- eslint-disable markdown/no-missing-label-refs -- This label is a directive title. -->
 
-:::tip[自定义标题示例]
-这个提示框使用方括号里的「自定义标题示例」作为标题。
+:::tip[自定义标题]
+方括号内的文字会替换默认标题。
 :::
 
 <!-- eslint-enable markdown/no-missing-label-refs -->
 
 :::note{no-title}
-加上 `{no-title}` 后，提示框只显示正文。
+加上 `{no-title}` 后仅展示正文内容。
 :::
 
 ### 折叠块
 
-`:::details` 默认收起，点击标题可以展开或收起内容。默认标题是「展开查看」，也可以用方括号自定义标题。在开头加 `{open}`，页面加载时就会展开。折叠内容可以继续使用 Markdown，例如列表和行内代码。
+使用 `:::details` 收起较长的补充说明或命令输出，默认标题为「展开查看」。支持用 `[自定义标题]` 修改标题，或追加 `{open}` 使其默认展开。
 
-**输入**
+**写法**
 
 ```md
 :::details
-你点开了一个默认收起的折叠块。再点一次「展开查看」就能收起这段文字。
+默认收起的折叠内容，点击标题即可展开或收起。
 :::
 
-:::details[默认展开的折叠块]{open}
+:::details[默认展开]{open}
 
-- 方括号里的文字会显示为折叠块标题。
-- `{open}` 让内容在页面加载时展开，点击标题可以收起。
+- 方括号内为折叠块标题。
+- 追加 `{open}` 可在页面加载时默认展开。
 
 :::
 ```
 
-**输出**
+**效果**
 
 :::details
-你点开了一个默认收起的折叠块。再点一次「展开查看」就能收起这段文字。
+默认收起的折叠内容，点击标题即可展开或收起。
 :::
 
 <!-- eslint-disable markdown/no-missing-label-refs -- This label is a directive title. -->
 
-:::details[默认展开的折叠块]{open}
+:::details[默认展开]{open}
 
-- 方括号里的文字会显示为折叠块标题。
-- `{open}` 让内容在页面加载时展开，点击标题可以收起。
+- 方括号内为折叠块标题。
+- 追加 `{open}` 可在页面加载时默认展开。
 
 :::
 
@@ -210,179 +163,91 @@ draft: false
 
 ## 代码块
 
-用三个反引号围住代码，在开头注明语言，例如 `ts`。[Shiki](https://shiki.style/) 会按语言着色，并把行尾标记渲染成对应的效果。在独立代码块的开头加上 `[src/fibonacci.ts]` 可以显示文件名，受支持的文件类型还会显示图标。
+代码块由 [Shiki](https://shiki.style/) 提供语法高亮，随站点浅色 / 深色主题自动切换，右上角支持一键复制。
 
-### 行号和行高亮
+### 文件名、行号与高亮
 
-代码块默认不显示行号。加上 `:line-numbers` 从 1 开始编号，加上 `:line-numbers=7` 从 7 开始编号。
+在代码围栏开头注明语言后，可按需组合以下元数据选项：
 
-高亮位置按源码行数计算。例如 `{2,4-5}` 会高亮第 2、4、5 行。下面的 `{4}` 高亮更新斐波那契数列相邻两项的语句。因为显示行号从 7 开始，这一行标为 10。
+- `{2,4-5}`：高亮指定行（按代码块内实际行数计算，不受自定义起始行号影响）
+- `:line-numbers` / `:line-numbers=7`：显示行号，可指定起始行号
+- `[文件名]`：显示文件名标题栏，常见后缀与文件名（如 `.ts`、`.json`、`.yaml`、`package.json`）会自动匹配图标
 
-**输入**
+**写法**
 
 ````md
-```ts{4}:line-numbers=7 [src/fibonacci.ts]
-function fibonacci(n: number): number {
-  let [current, next] = [0, 1];
-  for (let i = 0; i < n; i++) {
-    [current, next] = [next, current + next];
-  }
-  return current;
+```ts{2}:line-numbers=7 [src/add.ts]
+function add(a: number, b: number) {
+  return a + b;
 }
 
-console.log(fibonacci(7)); // 13
+console.log(add(1, 2));
 ```
 ````
 
-**输出**
+**效果**
 
-```ts{4}:line-numbers=7 [src/fibonacci.ts]
-function fibonacci(n: number): number {
-  let [current, next] = [0, 1];
-  for (let i = 0; i < n; i++) {
-    [current, next] = [next, current + next];
-  }
-  return current;
+```ts{2}:line-numbers=7 [src/add.ts]
+function add(a: number, b: number) {
+  return a + b;
 }
 
-console.log(fibonacci(7)); // 13
+console.log(add(1, 2));
 ```
 
-### 注释行高亮
+### 行内注释标记
 
-也可以用行尾注释 `// [!code highlight]` 高亮当前行。渲染后，筛选偶数的那一行会带有高亮背景，标记本身会隐藏。
+在代码行尾添加特殊注释即可标记对应行，渲染后注释文本会自动隐藏。其中聚焦模式在鼠标悬停时会恢复显示其余行，删除行在复制代码时会自动跳过：
 
-**输入**
+| Marker                            | Effect                    |
+| --------------------------------- | ------------------------- |
+| `// [!code highlight]`            | Highlight line            |
+| `// [!code focus]`                | Focus line and dim others |
+| `// [!code ++]` / `// [!code --]` | Mark added / removed line |
+| `// [!code warning]`              | Mark warning line         |
+| `// [!code error]`                | Mark error line           |
+
+**写法**
 
 ````text
 ```ts
-const values = [1, 2, 3, 4];
-const evens = values.filter((n) => n % 2 === 0); // [!code highlight]
-console.log(evens); // [2, 4]
+const host = 'localhost'; // [!code highlight]
+const port = 3000; // [!code --]
+const port = 4321; // [!code ++]
+console.warn('Deprecated'); // [!code warning]
+console.error('Failed'); // [!code error]
+```
+
+```ts
+const a = 1;
+const b = 2; // [!code focus]
+console.log(a + b);
 ```
 ````
 
-**输出**
+**效果**
 
 ```ts
-const values = [1, 2, 3, 4];
-const evens = values.filter((n) => n % 2 === 0); // [!code highlight]
-console.log(evens); // [2, 4]
+const host = 'localhost'; // [!code highlight]
+const port = 3000; // [!code --]
+const port = 4321; // [!code ++]
+console.warn('Deprecated'); // [!code warning]
+console.error('Failed'); // [!code error]
 ```
 
-### 行聚焦
-
-在行尾加 `// [!code focus]`，突出辗转相除法的递归步骤，同时淡化其余行。
-
-**输入**
-
-````text
 ```ts
-function gcd(a: number, b: number): number {
-  if (b === 0) return a;
-  return gcd(b, a % b); // [!code focus]
-}
-
-console.log(gcd(48, 18)); // 6
-```
-````
-
-**输出**
-
-```ts
-function gcd(a: number, b: number): number {
-  if (b === 0) return a;
-  return gcd(b, a % b); // [!code focus]
-}
-
-console.log(gcd(48, 18)); // 6
-```
-
-### 差异标记
-
-用 `// [!code --]` 标出删除行，用 `// [!code ++]` 标出新增行。下面将筛选条件从「大于等于 2」改为「等于 2」。复制代码时会跳过删除行。
-
-**输入**
-
-````text
-```ts
-const values = [2, 4, 2, 6];
-const matches = values.filter((n) => n >= 2); // [!code --]
-const matches = values.filter((n) => n === 2); // [!code ++]
-console.log(matches.length); // 2
-```
-````
-
-**输出**
-
-```ts
-const values = [2, 4, 2, 6];
-const matches = values.filter((n) => n >= 2); // [!code --]
-const matches = values.filter((n) => n === 2); // [!code ++]
-console.log(matches.length); // 2
-```
-
-### 警告标记
-
-用 `// [!code warning]` 提醒读者留意某一行。下面把超出上限的分数截为 100。
-
-**输入**
-
-````text
-```ts
-const score = 120;
-const capped = Math.min(score, 100); // [!code warning]
-console.log(capped); // 100
-```
-````
-
-**输出**
-
-```ts
-const score = 120;
-const capped = Math.min(score, 100); // [!code warning]
-console.log(capped); // 100
-```
-
-### 错误标记
-
-用 `// [!code error]` 标出错误处理。下面求数组的平均值，数组为空时会抛出异常。
-
-**输入**
-
-````text
-```ts
-function average(values: number[]): number {
-  if (values.length === 0) {
-    throw new RangeError('Empty array'); // [!code error]
-  }
-  return values.reduce((sum, n) => sum + n, 0) / values.length;
-}
-
-console.log(average([2, 4, 6])); // 4
-```
-````
-
-**输出**
-
-```ts
-function average(values: number[]): number {
-  if (values.length === 0) {
-    throw new RangeError('Empty array'); // [!code error]
-  }
-  return values.reduce((sum, n) => sum + n, 0) / values.length;
-}
-
-console.log(average([2, 4, 6])); // 4
+const a = 1;
+const b = 2; // [!code focus]
+console.log(a + b);
 ```
 
 ### 代码组
 
-用 `:::code-group` 和 `:::` 包住多个代码块，组内只写代码块。方括号里的文字会成为标签名，省略时使用语言名。
+用 `:::code-group` 与 `:::` 包裹多个代码块即可生成标签切换卡片（组内只放代码块）。方括号内为标签名，省略时显示语言名，支持匹配包管理器与常见文件图标。
 
-下面的两个标签页都演示如何安装 KaTeX。点击复制按钮会复制当前标签页的命令，并去掉 Shell 行首的 `$ ` 或 `> ` 提示符。
+对于 `sh`、`bash`、`zsh` 等 Shell 代码块，点击复制按钮会自动去掉行首的 `$ ` 或 `> ` 提示符。
 
-**输入**
+**写法**
 
 ````md
 :::code-group
@@ -398,7 +263,7 @@ $ npm install katex
 :::
 ````
 
-**输出**
+**效果**
 
 :::code-group
 
@@ -414,62 +279,48 @@ $ npm install katex
 
 ## 数学公式
 
-行内公式用一对 `$` 包围。独立公式单独成块，起始和结束的 `$$` 各占一行。公式使用 [KaTeX](https://katex.org/) 渲染。
+数学公式由 [KaTeX](https://katex.org/) 渲染：行内公式用单组 `$ ... $` 包裹，独立公式用独占首尾行的 `$$` 包裹，支持 `aligned` 等 LaTeX 多行对齐环境，过宽时可横向滚动。
 
-### 斐波那契数列
-
-**输入**
+**写法**
 
 ```md
-斐波那契数列从 $F_0=0$、$F_1=1$ 开始。之后每一项都是前两项的和。
+前 $n$ 个正整数的和 $S_n = 1 + 2 + \cdots + n$ 可由等差数列求和公式得到：
 
 $$
-F_n = F_{n-1} + F_{n-2}, \qquad n \ge 2
+S_n = \sum_{k=1}^{n} k = \frac{n(n + 1)}{2}
 $$
 
-把 $F_5$ 和 $F_6$ 相加，得到 $F_7=F_6+F_5=8+5=13$。
-```
-
-**输出**
-
-斐波那契数列从 $F_0=0$、$F_1=1$ 开始。之后每一项都是前两项的和。
-
-$$
-F_n = F_{n-1} + F_{n-2}, \qquad n \ge 2
-$$
-
-把 $F_5$ 和 $F_6$ 相加，得到 $F_7=F_6+F_5=8+5=13$。
-
-### 辗转相除法
-
-在独立公式中用 `aligned` 排列多行等式。在要对齐的等号前加 `&`，用 `\\` 换行。
-
-**输入**
-
-```md
-对两个正整数求最大公约数时，每一步都把 $(a,b)$ 更新为 $(b,a\bmod b)$，最大公约数保持不变。第二个数变为 $0$ 时，第一个数就是结果。
+取 $n = 100$，代入展开如下：
 
 $$
 \begin{aligned}
-\gcd(48,18) &= \gcd(18,12) \\
-            &= \gcd(12,6) \\
-            &= \gcd(6,0) = 6
+S_{100} &= \frac{100 \times (100 + 1)}{2} \\
+        &= 50 \times 101 = 5050
 \end{aligned}
 $$
 ```
 
-**输出**
+**效果**
 
-对两个正整数求最大公约数时，每一步都把 $(a,b)$ 更新为 $(b,a\bmod b)$，最大公约数保持不变。第二个数变为 $0$ 时，第一个数就是结果。
+前 $n$ 个正整数的和 $S_n = 1 + 2 + \cdots + n$ 可由等差数列求和公式得到：
+
+$$
+S_n = \sum_{k=1}^{n} k = \frac{n(n + 1)}{2}
+$$
+
+取 $n = 100$，代入展开如下：
 
 $$
 \begin{aligned}
-\gcd(48,18) &= \gcd(18,12) \\
-            &= \gcd(12,6) \\
-            &= \gcd(6,0) = 6
+S_{100} &= \frac{100 \times (100 + 1)}{2} \\
+        &= 50 \times 101 = 5050
 \end{aligned}
 $$
 
 ## 参考资料
 
-- [VitePress 的 Markdown 扩展文档](https://vitepress.dev/zh/guide/markdown)
+- [VitePress Markdown 扩展文档](https://vitepress.dev/zh/guide/markdown)
+- [Shiki Transformers 文档](https://shiki.style/packages/transformers)
+- [KaTeX 支持的函数列表](https://katex.org/docs/supported.html)
+
+[^footnote]: 脚注定义可放在段落后或文末，渲染时会自动编号并归集到底部。

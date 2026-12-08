@@ -1,6 +1,11 @@
 ---
 import { config } from '../config';
-import { formatDate, type Post, postUrl } from '../utils/posts';
+import {
+  formatDate,
+  getReadingMinutes,
+  type Post,
+  postUrl,
+} from '../utils/posts';
 
 interface Props {
   posts: Post[];
@@ -18,9 +23,7 @@ const { posts, heading: Heading = 'h2' } = Astro.props;
         data: { title, description, published },
       } = post;
       const titleId = `post-title-${id}`;
-      const readingMinutes =
-        (post.rendered?.metadata?.frontmatter as { readingMinutes?: number })
-          ?.readingMinutes ?? 1;
+      const readingMinutes = getReadingMinutes(post);
 
       return (
         <li>

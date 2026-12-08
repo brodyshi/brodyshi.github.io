@@ -18,6 +18,7 @@ import { config } from './src/config';
 import { markdown } from './src/markdown.config';
 import {
   rehypeAutolinkHeadingsOptions,
+  rehypeExternalLinks,
   rehypeVitePressCode,
   remarkReadingTime,
   sharedRemarkPlugins,
@@ -37,6 +38,7 @@ export default defineConfig({
         rehypeKatex,
         rehypeSlug,
         [rehypeAutolinkHeadings, rehypeAutolinkHeadingsOptions],
+        rehypeExternalLinks,
         rehypeVitePressCode,
       ],
     }),

@@ -34,7 +34,7 @@ const posts = await getPosts();
       posts={posts.slice(0, config.pages.home.postLimit)}
       heading="h3"
     />
-    {posts.length > 0 && (
+    {posts.length > config.pages.home.postLimit && (
       <a href={config.pages.posts.href} class="button px-0">
         {config.pages.home.allPosts}
         <IconArrowRight size={16} aria-hidden="true" />
