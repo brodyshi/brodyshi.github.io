@@ -3,8 +3,8 @@
 .vp-doc {
   overflow-wrap: break-word;
 
-  :is(h2, h3)[id] {
-    scroll-margin-top: 0;
+  [id] {
+    scroll-margin-top: var(--vp-extra-scroll-margin, 1.5rem);
   }
 
   img[data-image-viewer-trigger] {
@@ -28,49 +28,6 @@
     overflow-x: auto;
   }
 
-  pre.mermaid {
-    margin-block: 1rem;
-
-    &:not(:has(> svg)) {
-      position: relative;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      color: transparent;
-      user-select: none;
-
-      &::after {
-        position: absolute;
-        inset: 0;
-        display: grid;
-        place-items: center;
-        border-radius: 0.5rem;
-        background-color: var(--muted);
-        color: var(--muted-foreground);
-        font-size: 0.875rem;
-        content: '加载中...';
-      }
-    }
-
-    > svg {
-      display: block;
-      margin-inline: auto;
-    }
-
-    > svg[data-theme='dark']:not(:only-child) {
-      display: none;
-
-      @variant dark {
-        display: block;
-      }
-    }
-
-    > svg[data-theme='light']:not(:only-child) {
-      @variant dark {
-        display: none;
-      }
-    }
-  }
-
   .sr-only {
     @apply sr-only;
   }
@@ -81,15 +38,19 @@
   }
 
   @media (width < 40rem) {
-    /* Match the blog's article gutter for VitePress's full-width blocks. */
+    /* Keep rounded code cards aligned with their container. */
     div[dir='ltr'][class*='language-'],
-    .vp-code-block-title:not(.custom-block *) > .vp-code-block-title-bar,
+    .vp-code-block-title-bar,
     .vp-code-group .tabs {
-      margin-inline: -1rem;
+      margin-inline: 0;
     }
 
-    .vp-code-block-title:not(.custom-block *) > .vp-code-block-title-bar {
-      border-radius: 0;
+    div[dir='ltr'][class*='language-'] {
+      border-radius: 0.5rem;
+    }
+
+    .vp-code-group .tabs {
+      border-radius: 0.5rem 0.5rem 0 0;
     }
   }
 }

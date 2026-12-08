@@ -214,7 +214,7 @@ draft: false
 
 ### 行号和行高亮
 
-代码块默认隐藏行号。`:line-numbers` 从 1 开始编号，`:line-numbers=7` 从 7 开始编号，`:no-line-numbers` 隐藏行号。
+代码块默认不显示行号。加上 `:line-numbers` 从 1 开始编号，加上 `:line-numbers=7` 从 7 开始编号。
 
 高亮位置按源码行数计算。例如 `{2,4-5}` 会高亮第 2、4、5 行。下面的 `{4}` 高亮更新斐波那契数列相邻两项的语句。因为显示行号从 7 开始，这一行标为 10。
 
@@ -411,34 +411,6 @@ $ npm install katex
 ```
 
 :::
-
-## 流程图
-
-用 `mermaid` 代码块绘制流程图、时序图、状态图、类图、甘特图等，各类图表的语法见 [Mermaid 官方文档](https://mermaid.js.org/)。
-
-**输入**
-
-````md
-```mermaid
-flowchart TD
-    A[Christmas] -->|Get money| B(Go shopping)
-    B --> C{Let me think}
-    C -->|One| D[Laptop]
-    C -->|Two| E[iPhone]
-    C -->|Three| F[Car]
-```
-````
-
-**输出**
-
-```mermaid
-flowchart TD
-    A[Christmas] -->|Get money| B(Go shopping)
-    B --> C{Let me think}
-    C -->|One| D[Laptop]
-    C -->|Two| E[iPhone]
-    C -->|Three| F[Car]
-```
 
 ## 数学公式
 

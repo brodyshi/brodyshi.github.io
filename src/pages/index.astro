@@ -34,9 +34,11 @@ const posts = await getPosts();
       posts={posts.slice(0, config.pages.home.postLimit)}
       heading="h3"
     />
-    <a href={config.pages.posts.href} class="button px-0">
-      {config.pages.home.allPosts}
-      <IconArrowRight size={16} aria-hidden="true" />
-    </a>
+    {posts.length > 0 && (
+      <a href={config.pages.posts.href} class="button px-0">
+        {config.pages.home.allPosts}
+        <IconArrowRight size={16} aria-hidden="true" />
+      </a>
+    )}
   </section>
 </BaseLayout>

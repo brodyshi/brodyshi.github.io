@@ -6,13 +6,16 @@ import type {
   Root as HastRoot,
 } from 'hast';
 import type { Paragraph, Root as MdastRoot } from 'mdast';
+import type { Options as AutolinkHeadingsOptions } from 'rehype-autolink-headings';
 import rehypeKatex from 'rehype-katex';
 import rehypeStringify from 'rehype-stringify';
 import remarkDirective from 'remark-directive';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import remarkParse from 'remark-parse';
-import remarkRehype from 'remark-rehype';
+import remarkRehype, {
+  type Options as RemarkRehypeOptions,
+} from 'remark-rehype';
 import { unified } from 'unified';
 import { SKIP, visit } from 'unist-util-visit';
 
@@ -33,6 +36,31 @@ function element(
 function text(value: string) {
   return { type: 'text' as const, value };
 }
+
+function textContent(node: Readonly<Element>) {
+  let content = '';
+  visit(node, 'text', (child) => {
+    content += child.value;
+  });
+  return content;
+}
+
+export const sharedRemarkRehype: RemarkRehypeOptions = {
+  footnoteLabel: markdown.footnotes.label,
+  footnoteBackLabel: markdown.footnotes.backLabel,
+};
+
+export const rehypeAutolinkHeadingsOptions: AutolinkHeadingsOptions = {
+  behavior: 'append',
+  test: (heading) => heading.properties.id !== 'footnote-label',
+  properties(heading) {
+    return {
+      className: ['header-anchor'],
+      ariaLabel: textContent(heading).trim(),
+    };
+  },
+  content: { type: 'text', value: '' },
+};
 
 export const remarkReadingTime: RemarkPlugin<[]> = () => (tree, file) => {
   const frontmatter = file.data.astro?.frontmatter;
@@ -287,7 +315,7 @@ export function rehypeVitePressCode() {
         element('div', { className: ['tabs'] }, tabs),
         element('div', { className: ['blocks'] }, blocks),
       ];
-      return undefined;
+      return SKIP;
     });
   };
 }
@@ -313,7 +341,7 @@ export async function renderFeedContent(
     .use(remarkParse)
     .use(remarkGfm)
     .use(sharedRemarkPlugins)
-    .use(remarkRehype)
+    .use(remarkRehype, sharedRemarkRehype)
     .use(rehypeKatex, { output: 'mathml' })
     .use(rehypeAbsoluteUrls, { baseUrl })
     .use(rehypeStringify)

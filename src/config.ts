@@ -47,7 +47,7 @@ export const config = {
     },
     tag: (name: string) => ({
       title: `${name} · 标签`,
-      description: `跟 ${name} 相关的文章。`,
+      description: `与 ${name} 相关的文章。`,
     }),
     about: {
       href: '/about/',

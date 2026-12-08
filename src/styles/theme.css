@@ -1,7 +1,4 @@
-/*
- * Light and dark palette from the VitePress 1.6.4 default theme.
- * https://github.com/vuejs/vitepress/blob/v1.6.4/src/client/theme-default/styles/vars.css
- */
+/* Map Tailwind semantic tokens to VitePress palette variables (vars.css). */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

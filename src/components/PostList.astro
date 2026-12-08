@@ -12,12 +12,12 @@ const { posts, heading: Heading = 'h2' } = Astro.props;
 
 {posts.length ? (
   <ul>
-    {posts.map((post, index) => {
+    {posts.map((post) => {
       const {
         id,
         data: { title, description, published },
       } = post;
-      const titleId = `post-title-${index}`;
+      const titleId = `post-title-${id}`;
       const readingMinutes =
         (post.rendered?.metadata?.frontmatter as { readingMinutes?: number })
           ?.readingMinutes ?? 1;
