@@ -113,13 +113,9 @@ draft: false
 警示不可逆操作或高风险变更，默认标题为「警告」。
 :::
 
-<!-- eslint-disable markdown/no-missing-label-refs -- This label is a directive title. -->
-
 :::tip[自定义标题]
 方括号内的文字会替换默认标题。
 :::
-
-<!-- eslint-enable markdown/no-missing-label-refs -->
 
 :::note{no-title}
 加上 `{no-title}` 后仅展示正文内容。
@@ -150,16 +146,12 @@ draft: false
 默认收起的折叠内容，点击标题即可展开或收起。
 :::
 
-<!-- eslint-disable markdown/no-missing-label-refs -- This label is a directive title. -->
-
 :::details[默认展开]{open}
 
 - 方括号内为折叠块标题。
 - 追加 `{open}` 可在页面加载时默认展开。
 
 :::
-
-<!-- eslint-enable markdown/no-missing-label-refs -->
 
 ## 代码块
 

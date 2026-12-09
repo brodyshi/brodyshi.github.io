@@ -1,7 +1,8 @@
 ---
 title: 我的家庭网络配置
-description: 我的家庭网络配置主要是将光猫修改为桥接模式，由主路由 Xiaomi BE6500 Pro 负责拨号上网，本文还介绍了怎么在路由器网段访问桥接后的光猫，以及怎么获取光猫和路由器的管理权限。
+description: 我的家庭网络配置主要是将光猫修改为桥接模式，由主路由 Xiaomi BE6500 Pro 负责拨号上网，本文介绍了获取光猫和路由器管理权限、桥接后跨网段访问光猫，以及在主路由上通过 ShellCrash 和 Mihomo 部署透明代理的最佳实践。
 published: 2026-11-23T00:00:00+08:00
+updated: 2026-12-09T13:25:00+08:00
 tags: [Network]
 draft: false
 ---
@@ -10,11 +11,11 @@ draft: false
 
 ## 为什么要改桥接
 
-1. 减轻光猫负荷
+1. **减轻光猫负荷**
 
    运营商自带的光猫通常配置都较差，改成桥接模式后光猫负责光电信号转换，PPPoE 拨号、NAT、DHCP 和路由等工作交给性能更强的路由器来完成，可以减少光猫负担，充分发挥路由器的性能。
 
-2. 避免双重 NAT
+2. **避免双重 NAT**
 
    如果光猫和路由器都使用路由模式工作，都对上网流量做 NAT，就会形成双重 NAT，多一层 NAT 会让家里的网络结构更加复杂，端口映射、远程访问等配置也会更加复杂。
 
@@ -26,7 +27,7 @@ draft: false
 动手之前要搞清楚自己光猫的 OLT[^olt] 认证方式。湖北移动宽带使用 SN 认证，所以不需要备份光猫数据就可以开始重置。如果是其他地区使用逻辑 ID 或者 Password 认证，需要先登录光猫后台记录对应数据。
 :::
 
-### 获取管理权限
+### 获取光猫管理权限
 
 光猫改桥接只能在管理员模式下进行，所以要先获取超级管理员密码登录管理后台，可以直接找宽带运维要，也可以通过下面的方式获取管理权限，以下是我用过的两种光猫获取管理权限的方法。
 
@@ -36,7 +37,7 @@ draft: false
 
    http://192.168.1.1/usr=CMCCAdmin&psw=aDm8H%25MdA&cmd=1&telnet.gch
 
-2. 通过 `telnet` 连接光猫：用户名 `CMCCAdmin` 密码 `aDm8H%25MdA`
+2. 通过 `telnet` 连接光猫：用户名 `CMCCAdmin` 密码 `aDm8H%MdA`
 
    ```sh
    telnet 192.168.1.1
@@ -60,9 +61,7 @@ draft: false
    sidbg 1 DB save
    ```
 
-`sidbg` 命令参考
-
-:::details
+:::details[sidbg 常用命令参考]
 
 ```sh
 # 查看帮助
@@ -76,35 +75,33 @@ sidbg 1 DB decry /userconfig/cfg/db_user_cfg.xml
 
 #### 诺基亚贝尔 XG-040G-MF
 
-1. 拔掉光纤，长按光猫的 reset 键重置光猫
+1. 拔掉光纤，长按光猫的 `reset` 键重置光猫。
 
-2. 光猫重启后，使用默认超密登录光猫：用户名 `CMCCAdmin` 密码 `aDm8H%MdA`
+2. 光猫重启后，使用默认超密登录管理后台：用户名 `CMCCAdmin`，密码 `aDm8H%MdA`。
 
-3. 访问 http://192.168.1.1/system.cgi?telnet 开启 `telnet`
+3. 浏览器访问 http://192.168.1.1/system.cgi?telnet 开启 Telnet。
 
-4. 在管理后台 `应用 - 家庭存储 - FTP` 勾选启用 FTP 并保存，`应用 - 家庭存储 - SAMBA 共享` 勾选启用 Samba 并保存
+4. 在管理后台进入 `应用 - 家庭存储 - FTP` 勾选启用 FTP 并保存，进入 `应用 - 家庭存储 - SAMBA 共享` 勾选启用 Samba 并保存。
 
-5. 使用 `telnet` 登录光猫，用户名和密码同光猫背后**普通用户**
+5. 使用 `telnet 192.168.1.1` 登录光猫，用户名和密码同光猫背面的**普通用户**。
 
-6. 输入 `su user_ftp` 切换到 `ftp` 用户，密码同**普通用户**，切换后获得 `root` 权限
+6. 执行 `su user_ftp` 切换到 `user_ftp` 用户（密码同**普通用户**），切换后即可获得提权环境。
 
-7. 输入 `su` 切换到 `root` 用户，输入 `passwd` 可重置 `root` 用户密码
+7. 执行 `su` 切换到 `root` 用户，输入 `passwd` 可自定义新的 `root` 密码。
 
 8. 获取 `root` 权限就可以插上光纤正常使用光猫了，如果超密还没有下发，可以使用默认超密登录管理后台
 
-9. 如果超密被动态下发修改，可以再次使用 `telnet` 登录 `root` 或 `user_ftp` 用户，输入以下命令修改超密
+9. 如果后续超密被运营商动态下发修改，可以再次通过 Telnet 登录 `root` 或 `user_ftp` 用户，执行以下命令将其改回：
 
    ```sh
    cfgcli -s InternetGatewayDevice.DeviceInfo.X_CT-COM_TeleComAccount.Password aDm8H%MdA
    ```
 
-`cfgcli` 命令参考
-
-:::details
+:::details[cfgcli 常用命令参考]
 
 ```sh
 # 查看帮助
-cfgcli --help
+cfgcli -help
 
 # 导出配置文件
 cfgcli -a > /tmp/config.xml
@@ -134,15 +131,20 @@ cfgcli -a > /tmp/config.xml
 
 - [Xiaomi 路由器 BE6500 Pro 1.0.46 版本固件](https://cdn.cnbj1.fds.api.mi-img.com/xiaoqiang/rom/rd08/miwifi_rd08_firmware_076b5_1.0.46.bin)
 
-  ```sh
-  # SHA256 86589b17152873de440ccc78a40422c0bcec2207bdcd4495a5c5102cac7eb970
+  > SHA256 86589b17152873de440ccc78a40422c0bcec2207bdcd4495a5c5102cac7eb970
 
-  # cmd
+  :::code-group
+
+  ```cmd [Windows]
   certutil -hashfile miwifi_rd08_firmware_076b5_1.0.46.bin sha256
 
-  # bash
+  ```
+
+  ```sh [macOS / Linux]
   sha256sum miwifi_rd08_firmware_076b5_1.0.46.bin
   ```
+
+  :::
 
 - [小米路由器修复工具](https://www1.miwifi.com/miwifi_download.html)
 
@@ -174,7 +176,7 @@ curl -X POST http://192.168.31.1/cgi-bin/luci/;stok=<STOK>/api/misystem/arn_swit
 curl -X POST http://192.168.31.1/cgi-bin/luci/;stok=<STOK>/api/misystem/arn_switch -d "open=1&model=1&level=%0A%2Fetc%2Finit.d%2Fdropbear%20start%0A"
 ```
 
-命令执行完后，就可以使用 `root` 进行 `ssh` 登录了，默认密码需要通过 SN 码到[小米 SSH 密码计算器](https://miwifi.dev/ssh)获得
+命令执行完后，就可以使用 `ssh root@192.168.31.1` 登录了，默认密码需要通过 SN 码到[小米 SSH 密码计算器](https://miwifi.dev/ssh)获得
 
 #### 软固化
 
@@ -202,14 +204,14 @@ chmod +x auto_ssh.sh
 
 #### 固化 SSH
 
-1. 清空 crash 分区并重启
+1. 向 `crash` 分区写入解锁标记并重启，用于临时解除 `bdata` 分区的写保护：
 
    ```sh
    zz=$(dd if=/dev/zero bs=1 count=2 2>/dev/null) ; printf '\xA5\x5A%c%c' $zz $zz | mtd write - crash
    reboot
    ```
 
-2. 路由器重启后重新连接 SSH，执行以下命令，固化 SSH
+2. 路由器重启后重新连接 SSH，将 SSH 与 Telnet 开关写入 `nvram` 和 `bdata` 分区并重启：
 
    ```sh
    nvram set ssh_en=1
@@ -225,7 +227,7 @@ chmod +x auto_ssh.sh
    reboot
    ```
 
-3. 擦除 crash 分区并重启
+3. 擦除 `crash` 分区恢复正常引导并重启，写入 `bdata` 后务必清空，避免影响后续系统运行与升级：
 
    ```sh
    mtd erase crash
@@ -242,11 +244,11 @@ chmod +x auto_ssh.sh
 
 ### 配置路由器访问光猫
 
-1. 修改网络配置
+1. **添加光猫网段接口**
 
-   把下面这段加到主路由的 `/etc/config/network` 里，`cat` 是给新接口起的名字，`eth1.4` 是我这台路由器上接光猫的 WAN 口，这个要按光猫实际连接路由器的接口来填。
+   在主路由的 `/etc/config/network` 文件末尾追加以下配置。其中 `cat` 是自定义接口名，`eth1.4` 是我这台 BE6500 Pro 连接光猫的 WAN 接口，这个要按光猫实际连接路由器的接口来填：
 
-   ```text
+   ```text [/etc/config/network]
    config interface 'cat'
        option proto 'static'
        option ipaddr '192.168.1.2'
@@ -256,27 +258,202 @@ chmod +x auto_ssh.sh
 
    `192.168.1.2` 是分给主路由的地址，`255.255.255.0` 是子网掩码。这样主路由就知道，去 `192.168.1.1` 的包该从接光猫的网口发出去。
 
-2. 重新加载网络配置
+2. **重新加载网络配置**
 
    保存文件后在主路由上执行下面这条命令，让刚加的接口配置生效。
 
-   ```bash
+   ```sh
    /etc/init.d/network reload
    ```
 
-3. 修改防火墙运行时规则（重启后需重新应用）
+3. **放行转发并配置 NAT 伪装（重启后需重新应用）**
 
-   ```bash
+   ```sh
    iptables -I forwarding_rule -d 192.168.1.1 -j ACCEPT
-
    iptables -t nat -I postrouting_rule -d 192.168.1.1 -j MASQUERADE
    ```
 
-   第一条管去程。`-I` 把规则插在指定链的开头，`-d 192.168.1.1` 限定目的地址，`ACCEPT` 放行匹配的转发流量。
+   - **第一条管去程**：`-I` 将规则插到 `forwarding_rule` 链最前面，`-d 192.168.1.1` 匹配发往光猫的流量，`ACCEPT` 允许跨网段转发。
+   - **第二条管回程**：数据包从主路由发给光猫前，`MASQUERADE` 会把源地址改写为主路由出接口的地址 `192.168.1.2`。这样光猫只需把响应发回同网段的主路由，再由主路由转交回发起访问的电脑，无需在光猫侧额外配置静态路由。
 
-   第二条管回程。包从主路由发给光猫前，`MASQUERADE` 把源地址换成出接口的地址，也就是上面配置的 `192.168.1.2`。这样光猫可以直接回包给主路由，主路由再把回包转给发起访问的电脑。
+全部配置完成后，电脑继续保持连接主路由，在浏览器打开 `http://192.168.1.1` 能正常看到光猫登录页，就说明从路由器网段直达光猫的链路已经打通了。
 
-配好后，让电脑继续连着主路由，在浏览器打开 http://192.168.1.1 能看到光猫登录页，就说明从电脑到光猫的这条路通了。
+## 主路由透明代理配置
+
+Xiaomi BE6500 Pro 的硬件性能（高通四核 + 1G 内存）完全足够跑透明代理，我使用的 **[ShellCrash](https://github.com/juewuy/ShellCrash) + [Mihomo](https://github.com/metacubex/mihomo)** 方案，服务安装在 `/data/other_vol/ShellCrash`目录下。
+
+### ShellCrash 配置参考
+
+:::details
+
+```sh [./configs/ShellCrash.cfg]
+systype=mi_snapshot
+cpucore=arm64
+my_alias=crash
+crashcore=meta
+firewall_mod=iptables
+firewall_area=1
+redir_mod=Mix
+cn_ip_route=ON
+cn_ipv6_route=ON
+ipv6_support=ON
+ipv6_redir=ON
+sniffer=ON
+dns_mod=mix
+ipv6_dns=ON
+dns_resolver='223.5.5.5, 119.29.29.29, 2400:3200::1'
+dns_nameserver='https://223.5.5.5/dns-query, https://1.12.12.12/dns-query'
+dns_fallback='https://cloudflare-dns.com/dns-query, https://dns.google/dns-query'
+external_ui_url=https://github.com/Zephyruso/zashboard/releases/latest/download/dist-cdn-fonts.zip
+hostdir=':9999/ui'
+```
+
+:::
+
+### Mihomo 内核配置参考
+
+:::details
+
+```yaml [./yamls/config.yaml]
+proxy-providers:
+  provider:
+    url: 'https://provider.com/'
+    path: ./providers/provider.yaml
+    type: http
+    interval: 86400
+    filter: '(?i)(专线|IEPL)'
+    health-check:
+      enable: true
+      url: 'https://www.gstatic.com/generate_204'
+      interval: 300
+
+proxy-groups:
+  - name: 🚀 节点选择
+    type: select
+    proxies:
+      - 🇸🇬 新加坡节点
+      - 🇺🇸 美国节点
+      - ♻️ 自动选择
+      - 👉 手动选择
+      - 🎯 全球直连
+  - name: 🤖 AI 平台
+    type: select
+    proxies:
+      - 🚀 节点选择
+      - 🇸🇬 新加坡节点
+      - 🇺🇸 美国节点
+    default-selected: 🇺🇸 美国节点
+  - name: 🐟 漏网之鱼
+    type: select
+    proxies:
+      - 🎯 全球直连
+      - 🚀 节点选择
+      - 🇸🇬 新加坡节点
+      - 🇺🇸 美国节点
+  - name: 🎯 全球直连
+    type: select
+    proxies:
+      - DIRECT
+    hidden: true
+  - name: 🚫 全球拦截
+    type: select
+    proxies:
+      - REJECT
+    hidden: true
+  - name: 👉 手动选择
+    type: select
+    include-all: true
+  - name: ♻️ 自动选择
+    type: url-test
+    lazy: true
+    tolerance: 100
+    include-all: true
+  - name: 🇸🇬 新加坡节点
+    type: url-test
+    lazy: true
+    tolerance: 100
+    include-all: true
+    filter: '(?i)(🇸🇬|新加坡|sg)'
+  - name: 🇺🇸 美国节点
+    type: url-test
+    lazy: true
+    tolerance: 100
+    include-all: true
+    filter: '(?i)(🇺🇸|美国|us)'
+
+rule-providers:
+  ai:
+    url: 'https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-ai-!cn.mrs'
+    path: ./ruleset/ai.mrs
+    type: http
+    interval: 86400
+    behavior: domain
+    format: mrs
+  google:
+    url: 'https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/google.mrs'
+    path: ./ruleset/google.mrs
+    type: http
+    interval: 86400
+    behavior: domain
+    format: mrs
+  github:
+    url: 'https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/github.mrs'
+    path: ./ruleset/github.mrs
+    type: http
+    interval: 86400
+    behavior: domain
+    format: mrs
+  telegram:
+    url: 'https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/telegram.mrs'
+    path: ./ruleset/telegram.mrs
+    type: http
+    interval: 86400
+    behavior: domain
+    format: mrs
+  telegram_ip:
+    url: 'https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/telegram.mrs'
+    path: ./ruleset/telegram_ip.mrs
+    type: http
+    interval: 86400
+    behavior: ipcidr
+    format: mrs
+  gfw:
+    url: 'https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/gfw.mrs'
+    path: ./ruleset/gfw.mrs
+    type: http
+    interval: 86400
+    behavior: domain
+    format: mrs
+  private:
+    url: 'https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/private.mrs'
+    path: ./ruleset/private.mrs
+    type: http
+    interval: 86400
+    behavior: domain
+    format: mrs
+  private_ip:
+    url: 'https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/private.mrs'
+    path: ./ruleset/private_ip.mrs
+    type: http
+    interval: 86400
+    behavior: ipcidr
+    format: mrs
+
+rules:
+  - DOMAIN-SUFFIX,cloudflare-dns.com,🚀 节点选择
+  - RULE-SET,private,🎯 全球直连
+  - RULE-SET,private_ip,🎯 全球直连,no-resolve
+  - RULE-SET,ai,🤖 AI 平台
+  - RULE-SET,google,🤖 AI 平台
+  - RULE-SET,github,🚀 节点选择
+  - RULE-SET,telegram,🚀 节点选择
+  - RULE-SET,telegram_ip,🚀 节点选择,no-resolve
+  - RULE-SET,gfw,🚀 节点选择
+  - RULE-SET,cn,🎯 全球直连
+  - MATCH,🐟 漏网之鱼
+```
+
+:::
 
 [^onu]: **ONU（Optical Network Unit，光网络单元）**：家里的光猫就是一种 ONU。它一头接运营商的光纤，另一头通过网口接路由器，在光信号和电信号之间做双向转换。
 
