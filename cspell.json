@@ -4,10 +4,12 @@
     "brody",
     "frontmatter",
     "katex",
+    "mihomo",
     "shiki",
     "stylesheet",
     "tabler",
     "vite",
-    "vitepress"
+    "vitepress",
+    "yamls"
   ]
 }

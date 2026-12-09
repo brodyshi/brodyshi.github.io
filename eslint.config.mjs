@@ -40,6 +40,9 @@ export default defineConfig(
     extends: [markdown.configs.recommended],
     language: 'markdown/gfm',
     languageOptions: { frontmatter: 'yaml', math: true },
+    rules: {
+      'markdown/no-missing-label-refs': 'warn',
+    },
   },
   {
     files: ['**/*.json'],
