@@ -214,6 +214,9 @@ const links = config.nav.map((key) => {
   });
 
   const root = document.documentElement;
+  const colorSchemeMeta = document.querySelector<HTMLMetaElement>(
+    'meta[name="color-scheme"]',
+  );
   const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
   const switchTheme = document.getElementById('switch-theme');
 
@@ -242,6 +245,9 @@ const links = config.nav.map((key) => {
 
     if (selected === 'system') delete root.dataset.theme;
     else root.dataset.theme = selected;
+    if (colorSchemeMeta) {
+      colorSchemeMeta.content = selected === 'system' ? 'light dark' : selected;
+    }
     root.classList.toggle(
       'dark',
       selected === 'system' ? systemTheme.matches : selected === 'dark',
@@ -266,6 +272,15 @@ const links = config.nav.map((key) => {
   });
   systemTheme.addEventListener('change', () => {
     if (!root.dataset.theme) applyTheme('system');
+    updateThemeLabel();
+  });
+  window.addEventListener('storage', (event) => {
+    if (event.key !== null && event.key !== 'theme') return;
+    const selected =
+      event.newValue === 'light' || event.newValue === 'dark'
+        ? event.newValue
+        : 'system';
+    applyTheme(selected);
     updateThemeLabel();
   });
   if (!root.dataset.theme) {

@@ -5,24 +5,30 @@ import { config } from '../config';
 ---
 
 <dialog
-  class="image-viewer fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none cursor-zoom-out grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden bg-transparent px-4 py-14 open:grid sm:p-12"
+  class="image-viewer fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none cursor-zoom-out grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden border-0 bg-transparent px-4 py-14 open:grid sm:p-12"
   aria-label={config.pages.post.viewImage}
+  closedby="any"
   data-image-viewer
 >
-  <button
-    type="button"
-    class="fixed inset-e-4 top-4 z-10 grid size-11 cursor-pointer place-items-center rounded-full bg-white/15 text-white/85 ring-1 ring-white/20 transition-colors hover:bg-white/25 hover:text-white"
-    aria-label={config.pages.post.closeImage}
-    title={config.pages.post.closeImage}
-    data-image-viewer-close
-  >
-    <IconX size={20} aria-hidden="true" />
-  </button>
+  <form method="dialog" class="contents">
+    <button
+      type="submit"
+      autofocus
+      class="fixed inset-e-4 top-4 z-10 grid size-11 cursor-pointer place-items-center rounded-full bg-white/15 text-white/85 ring-1 ring-white/20 transition-colors hover:bg-white/25 hover:text-white"
+      aria-label={config.pages.post.closeImage}
+      title={config.pages.post.closeImage}
+    >
+      <IconX size={20} aria-hidden="true" />
+    </button>
+  </form>
   <figure
     class="grid max-h-full max-w-full grid-rows-[minmax(0,1fr)_auto] justify-items-center gap-3"
     data-image-viewer-figure
   >
-    <img class="max-h-full max-w-full cursor-zoom-out object-contain" alt="" />
+    <img
+      class="max-h-full min-h-0 max-w-full cursor-zoom-out object-contain"
+      alt=""
+    />
     <figcaption
       class="max-w-prose cursor-auto text-center text-xs leading-relaxed text-white/60 [text-shadow:0_1px_2px_rgb(0_0_0/0.45)] sm:text-sm"
       data-image-viewer-caption
@@ -32,9 +38,15 @@ import { config } from '../config';
 </dialog>
 
 <style>
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
   dialog::backdrop {
     background: var(--vp-backdrop-bg-color);
     backdrop-filter: blur(4px);
+    overflow: hidden;
+    overscroll-behavior: contain;
   }
 
   :global(html):has(dialog[data-active]) {
@@ -101,9 +113,6 @@ import { config } from '../config';
   const caption = viewer?.querySelector<HTMLElement>(
     '[data-image-viewer-caption]',
   );
-  const closeButton = viewer?.querySelector<HTMLButtonElement>(
-    '[data-image-viewer-close]',
-  );
 
   if (viewer?.showModal && preview) {
     const label = viewer.getAttribute('aria-label');
@@ -115,7 +124,6 @@ import { config } from '../config';
     const images = document.querySelectorAll<HTMLImageElement>(
       '.vp-doc img:is([src], [srcset])',
     );
-    let lastTrigger: HTMLImageElement | undefined;
     let resetTimer = 0;
 
     const reset = () => {
@@ -142,7 +150,6 @@ import { config } from '../config';
       const openViewer = () => {
         window.clearTimeout(resetTimer);
         resetTimer = 0;
-        lastTrigger = image;
         const alt = image.alt.trim();
         preview.alt = alt;
         preview.src = image.currentSrc || image.src;
@@ -162,15 +169,18 @@ import { config } from '../config';
       });
     }
 
-    closeButton?.addEventListener('click', () => viewer.close());
+    const isDismissTarget = (target: EventTarget | null) =>
+      target === viewer || target === figure || target === preview;
+
+    let pressedOnDismissTarget = false;
+    viewer.addEventListener('pointerdown', (event) => {
+      pressedOnDismissTarget = isDismissTarget(event.target);
+    });
     viewer.addEventListener('click', (event) => {
-      if (
-        event.target === viewer ||
-        event.target === figure ||
-        event.target === preview
-      ) {
+      if (pressedOnDismissTarget && isDismissTarget(event.target)) {
         viewer.close();
       }
+      pressedOnDismissTarget = false;
     });
     viewer.addEventListener('transitionend', (event) => {
       if (
@@ -182,6 +192,7 @@ import { config } from '../config';
       }
     });
     viewer.addEventListener('close', () => {
+      viewer.returnValue = '';
       if (reducedMotion.matches || !supportsDiscreteTransition) {
         reset();
       } else {
@@ -189,8 +200,6 @@ import { config } from '../config';
           if (!viewer.open) reset();
         }, 220);
       }
-      lastTrigger?.focus({ preventScroll: true });
-      lastTrigger = undefined;
     });
   }
 </script>

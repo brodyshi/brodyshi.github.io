@@ -64,6 +64,7 @@ const structuredData = post
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="generator" content={Astro.generator} />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
@@ -110,19 +111,22 @@ const structuredData = post
     <script is:inline>
       (() => {
         const root = document.documentElement;
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        let saved = null;
         try {
-          const saved = localStorage.getItem('theme');
-          if (saved === 'light' || saved === 'dark') {
-            root.dataset.theme = saved;
+          const value = localStorage.getItem('theme');
+          if (value === 'light' || value === 'dark') {
+            saved = value;
+            root.dataset.theme = value;
           }
         } catch {
           /* Use the system preference when storage is unavailable. */
         }
+        if (meta) meta.setAttribute('content', saved ?? 'light dark');
         const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
         root.classList.toggle(
           'dark',
-          (root.dataset.theme ?? (prefersDark.matches ? 'dark' : 'light')) ===
-            'dark',
+          (saved ?? (prefersDark.matches ? 'dark' : 'light')) === 'dark',
         );
       })();
     </script>
