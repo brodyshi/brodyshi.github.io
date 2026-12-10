@@ -12,7 +12,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   --background: var(--vp-c-bg);
   --foreground: var(--vp-c-text-1);
   --muted: var(--vp-c-bg-soft);
@@ -21,7 +21,11 @@
   --accent-foreground: var(--vp-c-brand-1);
   --border: var(--vp-c-divider);
 
-  @variant dark {
+  &:has(> head > meta[name='color-scheme'][content='dark']) {
     color-scheme: dark;
+  }
+
+  &:has(> head > meta[name='color-scheme'][content='light']) {
+    color-scheme: light;
   }
 }
