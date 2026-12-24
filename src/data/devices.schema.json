@@ -1,0 +1,88 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "$schema": { "type": "string", "const": "./devices.schema.json" },
+    "devices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Devices in the same category appear together on the timeline."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Device name."
+          },
+          "purchase": {
+            "type": "object",
+            "properties": {
+              "date": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                "description": "Date in YYYY-MM-DD format."
+              },
+              "price": {
+                "type": "number",
+                "minimum": 0,
+                "multipleOf": 0.01,
+                "description": "Amount in CNY."
+              }
+            },
+            "required": ["date"],
+            "additionalProperties": false
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["active", "standby", "idle"]
+                }
+              },
+              "required": ["date", "status"],
+              "additionalProperties": false
+            },
+            "description": "Devices start in use on the purchase date. List status changes in chronological order."
+          },
+          "sale": {
+            "type": "object",
+            "properties": {
+              "date": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                "description": "Date in YYYY-MM-DD format."
+              },
+              "price": {
+                "type": "number",
+                "minimum": 0,
+                "multipleOf": 0.01,
+                "description": "Amount in CNY."
+              }
+            },
+            "required": ["date"],
+            "additionalProperties": false
+          },
+          "note": { "type": "string", "minLength": 1 }
+        },
+        "required": ["category", "title", "purchase"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["$schema", "devices"],
+  "additionalProperties": false
+}

@@ -10,12 +10,8 @@ import ImageViewer from '../components/ImageViewer.astro';
 import Prose from '../components/Prose.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import { config } from '../config';
-import {
-  formatDate,
-  getReadingMinutes,
-  type Post,
-  tagUrl,
-} from '../utils/posts';
+import { formatDate, formatTimestamp } from '../utils/format';
+import { getReadingMinutes, type Post, tagUrl } from '../utils/posts';
 import BaseLayout from './BaseLayout.astro';
 
 interface AdjacentPost {
@@ -73,13 +69,13 @@ const adjacentPosts = [
         {title}
       </h1>
       <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground tabular-nums">
-        <time datetime={published.toISOString()}>
+        <time datetime={formatTimestamp(published)}>
           {config.pages.post.published(publishedDate)}
         </time>
         {showUpdated && updated && updatedDate && (
           <>
             <span aria-hidden="true">·</span>
-            <time datetime={updated.toISOString()}>
+            <time datetime={formatTimestamp(updated)}>
               {config.pages.post.updated(updatedDate)}
             </time>
           </>

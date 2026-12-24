@@ -1,11 +1,7 @@
 ---
 import { config } from '../config';
-import {
-  formatDate,
-  getReadingMinutes,
-  type Post,
-  postUrl,
-} from '../utils/posts';
+import { formatDate, formatTimestamp } from '../utils/format';
+import { getReadingMinutes, type Post, postUrl } from '../utils/posts';
 
 interface Props {
   posts: Post[];
@@ -42,7 +38,7 @@ const { posts, heading: Heading = 'h2' } = Astro.props;
               {description}
             </p>
             <div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground tabular-nums">
-              <time datetime={published.toISOString()}>
+              <time datetime={formatTimestamp(published)}>
                 {formatDate(published)}
               </time>
               <span aria-hidden="true">·</span>

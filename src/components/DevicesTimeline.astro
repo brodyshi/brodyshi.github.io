@@ -1,0 +1,610 @@
+---
+import { config } from '../config';
+import { type Device, getDevices, usageStatus } from '../utils/devices';
+import { formatCurrency, formatDate } from '../utils/format';
+import {
+  type TimelineDevice,
+  timelineLayout,
+  timelineTicks,
+} from '../utils/timeline';
+
+const devices = getDevices();
+const labels = config.pages.setup.devices;
+function events(device: Device) {
+  return [
+    { type: 'purchase' as const, ...device.purchase },
+    ...device.history
+      .filter(
+        (change) =>
+          !(change.date === device.purchase.date && change.status === 'active'),
+      )
+      .map(({ date, status }) => ({
+        type: status,
+        date,
+        price: null,
+      })),
+    ...(device.sale ? [{ type: 'sale' as const, ...device.sale }] : []),
+  ];
+}
+
+const today = formatDate();
+const { records, bars, first, last } = timelineLayout(devices, today);
+const groups = Map.groupBy(
+  devices.map((device, index) => ({
+    index,
+    category: device.category,
+    name: device.title,
+    start: records[index]!.start,
+  })),
+  (row) => row.category,
+);
+const timeline = devices
+  .flatMap((device, index) =>
+    events(device).map((event, order) => ({ ...event, index, order })),
+  )
+  .sort((a, b) => b.date.localeCompare(a.date) || b.order - a.order);
+const byYear = Map.groupBy(timeline, (event) => formatDate(event.date, 'year'));
+const clientDevices: TimelineDevice[] = devices.map(
+  ({ purchase, sale, history }) => ({
+    purchase,
+    ...(sale ? { sale } : {}),
+    history,
+  }),
+);
+---
+
+<section id="devices-timeline" aria-labelledby="devices" data-date={today}>
+  <div class="mt-8 mb-4 flex flex-wrap items-center justify-between gap-3">
+    <h2 id="devices" class="text-xl font-semibold">
+      {labels.heading}
+    </h2>
+    <ul class="hidden gap-5 text-xs text-muted-foreground md:flex">
+      {usageStatus.map((status) => (
+        <li class="flex items-center gap-1 sm:gap-1.5">
+          <span class="key" data-usage={status} aria-hidden="true"></span>
+          {labels[status]}
+        </li>
+      ))}
+    </ul>
+  </div>
+  <div class="hidden border-t border-border md:block">
+    <div class="chart pb-10 text-sm" aria-label={labels.timeline} role="group">
+      <div class="tracks relative" data-tracks>
+        <div
+          class="axis pointer-events-none absolute inset-y-0 right-0 text-xs text-muted-foreground tabular-nums"
+          aria-hidden="true"
+          data-first={first}
+          data-last={last}
+        >
+          {timelineTicks(first, last, 600).map(({ year, left }) => (
+            <span class="absolute inset-y-0" style={{ left }}>
+              <span class="absolute inset-y-0 border-l border-dashed border-border opacity-70"></span>
+              <span class="absolute top-full -translate-x-1/2 py-3">
+                {year}
+              </span>
+            </span>
+          ))}
+        </div>
+        {Array.from(groups, ([category, group]) => (
+          <div class="group-row border-b border-border">
+            <div class="flex items-center pr-3 text-muted-foreground">
+              {category}
+            </div>
+            <ul class="min-w-0 space-y-1 py-1">
+              {group
+                .toSorted((a, b) => a.start - b.start)
+                .map(({ index, name }) => {
+                  const device = devices[index]!;
+                  const record = records[index]!;
+                  const bar = bars[index]!;
+                  const detailId = `detail-${index}`;
+                  const statusLabel =
+                    record.ownership === 'owned'
+                      ? labels[record.usage]
+                      : labels.sold;
+                  const accessibleName =
+                    record.ownership === 'owned'
+                      ? labels.accessibleName(
+                          device.title,
+                          labels.owned,
+                          labels[record.usage],
+                        )
+                      : labels.accessibleName(device.title, labels.sold);
+                  return (
+                    <li class="@container relative">
+                      <button
+                        type="button"
+                        data-device={index}
+                        style={bar.style}
+                        data-side={bar.side}
+                        data-ownership={record.ownership}
+                        popovertarget={detailId}
+                        popovertargetaction="show"
+                        aria-controls={detailId}
+                        aria-expanded="false"
+                        aria-label={accessibleName}
+                        class="track relative block cursor-pointer rounded-full"
+                      >
+                        <span
+                          class="range absolute inset-0 flex overflow-hidden rounded-full"
+                          aria-hidden="true"
+                        >
+                          {bar.segments.map(({ usage, weight }) => (
+                            <i
+                              data-usage={usage}
+                              style={{ flexGrow: weight }}
+                            ></i>
+                          ))}
+                        </span>
+                        <span class="caption pointer-events-none relative flex w-max items-center px-1.5 py-0.5 text-[13px] leading-4.5 font-medium whitespace-nowrap">
+                          <span class="truncate">{name}</span>
+                        </span>
+                      </button>
+                      <div
+                        id={detailId}
+                        popover="auto"
+                        role="tooltip"
+                        class="detail fixed inset-auto m-0 w-80 rounded-xl border border-border bg-background p-4 text-sm leading-5 text-foreground shadow-md"
+                      >
+                        <strong class="block text-base font-bold text-foreground">
+                          {device.title}
+                        </strong>
+                        <p class="mt-1 text-sm leading-5 text-muted-foreground">
+                          {statusLabel}
+                        </p>
+                        <dl class="mt-4 space-y-2 tabular-nums">
+                          {(['purchase', 'sale'] as const).map((key) => {
+                            const transaction = device[key];
+                            if (!transaction) return null;
+                            return (
+                              <div class="flex gap-3">
+                                <dt class="text-muted-foreground">
+                                  {labels[key]}
+                                </dt>
+                                <dd>
+                                  <time datetime={transaction.date}>
+                                    {formatDate(transaction.date)}
+                                  </time>
+                                </dd>
+                                {transaction.price !== null && (
+                                  <dd class="ml-auto">
+                                    {formatCurrency(transaction.price)}
+                                  </dd>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </dl>
+                        <p
+                          class="mt-3 text-muted-foreground tabular-nums"
+                          data-summary={index}
+                        >
+                          {bar.summary}
+                        </p>
+                        {device.note && (
+                          <p class="mt-4 border-t border-border pt-3 text-[15px] leading-6 text-muted-foreground">
+                            {device.note}
+                          </p>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <div class="md:hidden">
+    {Array.from(byYear, ([year, entries]) => (
+      <section class="mb-5">
+        <h3 class="border-b border-border pb-2 font-semibold">{year}</h3>
+        <ul class="divide-y divide-border">
+          {entries.map(({ index, date, type, price }) => {
+            const device = devices[index]!;
+            const record = records[index]!;
+            const summary =
+              type === 'sale' ||
+              (type === 'purchase' && record.ownership === 'owned');
+            return (
+              <li class="grid grid-cols-[3.75rem_1fr] gap-2 py-3 text-sm leading-6">
+                <div class="text-muted-foreground tabular-nums">
+                  <time datetime={date}>{formatDate(date, 'short')}</time>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-x-2">
+                    <span
+                      class="state"
+                      data-usage={type === 'purchase' ? 'active' : type}
+                    >
+                      {labels[type]}
+                    </span>
+                    {price !== null && (
+                      <span class="tabular-nums">{formatCurrency(price)}</span>
+                    )}
+                  </div>
+                  <p class="font-medium wrap-anywhere">{device.title}</p>
+                  {summary && (
+                    <p
+                      class="text-xs leading-6 text-muted-foreground tabular-nums"
+                      data-summary={index}
+                    >
+                      {bars[index]!.summary}
+                    </p>
+                  )}
+                  {summary && device.note && (
+                    <p class="mt-1 text-xs leading-5 text-muted-foreground">
+                      {device.note}
+                    </p>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))}
+  </div>
+  <script
+    type="application/json"
+    data-devices
+    set:html={JSON.stringify(clientDevices).replaceAll('<', '\\u003c')}
+  />
+</section>
+
+<style>
+  .chart {
+    --label: 5.5rem;
+  }
+  .axis {
+    left: var(--label);
+  }
+  .group-row {
+    display: grid;
+    grid-template-columns: var(--label) minmax(0, 1fr);
+  }
+  .track {
+    --track-width: max(var(--bar-width), 5px);
+    width: var(--track-width);
+  }
+  .range,
+  .key {
+    outline: 1px solid var(--border);
+    outline-offset: -1px;
+  }
+  .track:is(:hover, :focus-visible) .range {
+    outline-color: var(--accent-foreground);
+  }
+  .caption {
+    max-width: var(--label-space);
+  }
+  /* Move a caption outside only when its intrinsic width exceeds the bar. */
+  [data-side='right'] .caption {
+    transform: translateX(
+      clamp(0px, (100% - var(--track-width)) * 9999, var(--track-width))
+    );
+  }
+  [data-side='left'] .caption {
+    transform: translateX(
+      clamp(-100%, (var(--track-width) - 100%) * 9999, 0px)
+    );
+  }
+  .key {
+    width: 1rem;
+    height: 0.75rem;
+    border-radius: 9999px;
+  }
+  .state {
+    color: var(--muted-foreground);
+  }
+  .state[data-usage='active'] {
+    color: var(--accent-foreground);
+  }
+  .key[data-usage='active'],
+  .range :global([data-usage='active']) {
+    background: var(--accent);
+  }
+  .key[data-usage='standby'],
+  .range :global([data-usage='standby']) {
+    background: var(--muted);
+  }
+  .key[data-usage='idle'],
+  .range :global([data-usage='idle']) {
+    background: var(--background);
+  }
+  .track[data-ownership='sold'] .range {
+    filter: saturate(0.35);
+  }
+  .track[data-ownership='sold'] .caption {
+    color: var(--muted-foreground);
+    text-decoration: line-through;
+  }
+  .detail {
+    opacity: 0;
+  }
+  .detail:popover-open {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .detail {
+      transition-property: opacity, display, overlay;
+      transition-duration: 150ms;
+      transition-timing-function: ease;
+      transition-behavior: allow-discrete;
+    }
+    .detail:popover-open {
+      @starting-style {
+        opacity: 0;
+      }
+    }
+  }
+  @supports not selector(:popover-open) {
+    [popover] {
+      display: none;
+    }
+  }
+</style>
+<script>
+  import { formatDate } from '../utils/format';
+  import {
+    type TimelineDevice,
+    timelineLayout,
+    timelineTicks,
+  } from '../utils/timeline';
+
+  const root = document.querySelector<HTMLElement>('#devices-timeline');
+  const tracks = root?.querySelector<HTMLElement>('[data-tracks]');
+  const axis = root?.querySelector<HTMLElement>('[data-first]');
+
+  if (root && tracks && axis) {
+    const rows = root.querySelectorAll<HTMLButtonElement>('[data-device]');
+    const dataEl = root.querySelector<HTMLScriptElement>('[data-devices]');
+    const today = formatDate();
+    let first = Number(axis.dataset.first);
+    let last = Number(axis.dataset.last);
+
+    // A static build may be served days or years later.
+    if (root.dataset.date !== today && dataEl?.textContent) {
+      const layout = timelineLayout(
+        JSON.parse(dataEl.textContent) as TimelineDevice[],
+        today,
+      );
+      first = layout.first;
+      last = layout.last;
+      for (const row of rows) {
+        const bar = layout.bars[Number(row.dataset.device)];
+        if (!bar) continue;
+        row.dataset.side = bar.side;
+        for (const [property, value] of Object.entries(bar.style)) {
+          row.style.setProperty(property, value);
+        }
+        const range = row.querySelector('.range');
+        range?.replaceChildren(
+          ...bar.segments.map(({ usage, weight }) => {
+            const segment = document.createElement('i');
+            segment.dataset.usage = usage;
+            segment.style.flexGrow = String(weight);
+            return segment;
+          }),
+        );
+      }
+      root.querySelectorAll<HTMLElement>('[data-summary]').forEach((el) => {
+        const bar = layout.bars[Number(el.dataset.summary)];
+        if (bar) el.textContent = bar.summary;
+      });
+    }
+
+    const template = axis.firstElementChild;
+    if (template) {
+      const observer = new ResizeObserver(([entry]) => {
+        if (!entry?.contentRect.width) return;
+        const ticks = timelineTicks(first, last, entry.contentRect.width);
+        if (
+          ticks.length === axis.childElementCount &&
+          ticks.every(({ year, left }, i) => {
+            const child = axis.children[i] as HTMLElement | undefined;
+            return (
+              child?.textContent?.trim() === String(year) &&
+              child.style.left === left
+            );
+          })
+        ) {
+          return;
+        }
+        axis.replaceChildren(
+          ...ticks.map(({ year, left }) => {
+            const tick = template.cloneNode(true) as HTMLElement;
+            tick.style.left = left;
+            if (tick.lastElementChild) {
+              tick.lastElementChild.textContent = String(year);
+            }
+            return tick;
+          }),
+        );
+      });
+      observer.observe(axis);
+    }
+
+    if ('showPopover' in HTMLElement.prototype) {
+      let active: { row: HTMLButtonElement; card: HTMLElement } | undefined;
+      let pinned = false;
+      let timer = 0;
+      let lastPointerType = '';
+
+      function close() {
+        clearTimeout(timer);
+        timer = 0;
+        if (!active) return;
+        const { row, card } = active;
+        active = undefined;
+        pinned = false;
+        row.setAttribute('aria-expanded', 'false');
+        if (card.matches(':popover-open')) card.hidePopover();
+      }
+
+      function scheduleClose() {
+        clearTimeout(timer);
+        if (!pinned) timer = window.setTimeout(close, 150);
+      }
+
+      function show(row: HTMLButtonElement, card: HTMLElement, pin = false) {
+        clearTimeout(timer);
+        timer = 0;
+        if (active?.row === row) {
+          if (pin) pinned = true;
+          return;
+        }
+        const previous = active;
+        active = { row, card };
+        pinned = pin;
+        previous?.row.setAttribute('aria-expanded', 'false');
+        row.setAttribute('aria-expanded', 'true');
+        card.showPopover();
+        positionCard(row, card);
+      }
+
+      function positionCard(row: HTMLElement, card: HTMLElement) {
+        const gap = 8;
+        const area = tracks!.getBoundingClientRect();
+        const bar = row.getBoundingClientRect();
+        const vw = document.documentElement.clientWidth;
+        const vh = document.documentElement.clientHeight;
+        const left = Math.max(area.left, 0) + gap;
+        const right = Math.min(area.right, vw) - gap;
+        const top = Math.max(area.top, 0) + gap;
+        const bottom = Math.min(area.bottom, vh) - gap;
+        const vTop = gap;
+        const vBottom = vh - gap;
+        if (right <= left || vBottom <= vTop) return close();
+
+        card.style.maxWidth = `${right - left}px`;
+        const { width, height } = card.getBoundingClientRect();
+        const above = bar.top - gap - top;
+        const below = bottom - bar.bottom - gap;
+        const vAbove = bar.top - gap - vTop;
+        const vBelow = vBottom - bar.bottom - gap;
+        const before = bar.left - gap - left;
+        const after = right - bar.right - gap;
+        const clamp = (value: number, min: number, max: number) =>
+          Math.max(min, Math.min(value, max));
+        const horizontalX = () => {
+          const anchor =
+            bar.left + width <= right
+              ? bar.left
+              : bar.left - width >= left
+                ? bar.left - width
+                : bar.right - width;
+          return clamp(anchor, left, right - width);
+        };
+        const alignBottom = bar.top + bar.bottom > top + bottom;
+        let x: number;
+        let y: number;
+
+        if (Math.max(above, below) >= height) {
+          // Fits above or below within the chart area.
+          x = horizontalX();
+          y = below >= above ? bar.bottom + gap : bar.top - gap - height;
+        } else if (Math.max(before, after) >= width) {
+          // Fits cleanly beside the bar.
+          x = before >= after ? bar.left - gap - width : bar.right + gap;
+          const minY = bottom - top >= height ? top : vTop;
+          const maxY = (bottom - top >= height ? bottom : vBottom) - height;
+          y = clamp(
+            alignBottom ? bar.bottom - height : bar.top,
+            minY,
+            Math.max(minY, maxY),
+          );
+        } else {
+          // Extend into viewport space rather than compressing the card into a scrollbar.
+          x = horizontalX();
+          const preferBelow =
+            below >= above
+              ? vBelow >= height || vBelow >= vAbove
+              : vAbove < height && vBelow > vAbove;
+          y = clamp(
+            preferBelow ? bar.bottom + gap : bar.top - gap - height,
+            vTop,
+            Math.max(vTop, vBottom - height),
+          );
+        }
+
+        // Account for scrollbar gutters when positioning the fixed card.
+        card.style.left = '0';
+        card.style.top = '0';
+        const origin = card.getBoundingClientRect();
+        card.style.left = `${x - origin.left}px`;
+        card.style.top = `${y - origin.top}px`;
+      }
+
+      // Sync expanded state with native Escape and light-dismiss closures.
+      root.addEventListener(
+        'toggle',
+        (event) => {
+          const card = event.target;
+          if (!(card instanceof HTMLElement) || !card.matches('[popover]')) {
+            return;
+          }
+          const open = card.matches(':popover-open');
+          const row = card.previousElementSibling;
+          if (row instanceof HTMLButtonElement) {
+            row.setAttribute('aria-expanded', String(open));
+          }
+          if (!open && active?.card === card) {
+            clearTimeout(timer);
+            timer = 0;
+            active = undefined;
+            pinned = false;
+          }
+        },
+        true,
+      );
+
+      for (const row of rows) {
+        const card = document.getElementById(`detail-${row.dataset.device}`);
+        if (!card) continue;
+
+        card.addEventListener('pointerenter', () => clearTimeout(timer));
+        card.addEventListener('pointerleave', scheduleClose);
+
+        row.addEventListener('pointerenter', (event) => {
+          if (event.pointerType !== 'mouse' || pinned) return;
+          clearTimeout(timer);
+          // Allow the pointer to cross adjacent bars on its way to the card.
+          if (active && active.row !== row) {
+            timer = window.setTimeout(() => show(row, card), 100);
+          } else {
+            show(row, card);
+          }
+        });
+        row.addEventListener('pointerleave', scheduleClose);
+        row.addEventListener('focus', () => {
+          if (row.matches(':focus-visible')) show(row, card);
+        });
+        row.addEventListener('blur', (event) => {
+          const next = event.relatedTarget;
+          if (next instanceof Node && card.contains(next)) return;
+          if (pinned && next === null) return;
+          if (active?.row === row) close();
+        });
+        row.addEventListener('pointerdown', (event) => {
+          lastPointerType = event.pointerType;
+        });
+        row.addEventListener('click', (event) => {
+          event.preventDefault();
+          const pointerType = event.detail ? lastPointerType : 'keyboard';
+          lastPointerType = '';
+          if (active?.row === row && (pinned || pointerType === 'keyboard')) {
+            close();
+          } else {
+            show(row, card, true);
+          }
+        });
+      }
+
+      window.addEventListener('scroll', close, { passive: true });
+      window.addEventListener('resize', close, { passive: true });
+    }
+  }
+</script>
