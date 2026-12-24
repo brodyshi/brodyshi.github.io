@@ -5,10 +5,11 @@ import { getReadingMinutes, type Post, postUrl } from '../utils/posts';
 
 interface Props {
   posts: Post[];
+  divided?: boolean;
   heading?: 'h2' | 'h3';
 }
 
-const { posts, heading: Heading = 'h2' } = Astro.props;
+const { posts, divided = true, heading: Heading = 'h2' } = Astro.props;
 ---
 
 {posts.length ? (
@@ -26,7 +27,10 @@ const { posts, heading: Heading = 'h2' } = Astro.props;
           <a
             href={postUrl(id)}
             aria-labelledby={titleId}
-            class="group block space-y-2 border-b border-border py-6"
+            class:list={[
+              'group block space-y-2 py-6',
+              divided && 'border-b border-border',
+            ]}
           >
             <Heading
               id={titleId}

@@ -1,6 +1,6 @@
 ---
 import { config } from '../config';
-import { type Device, getDevices, usageStatus } from '../utils/devices';
+import { getDevices, usageStatus } from '../utils/devices';
 import { formatCurrency, formatDate } from '../utils/format';
 import {
   type TimelineDevice,
@@ -10,23 +10,6 @@ import {
 
 const devices = getDevices();
 const labels = config.pages.setup.devices;
-function events(device: Device) {
-  return [
-    { type: 'purchase' as const, ...device.purchase },
-    ...device.history
-      .filter(
-        (change) =>
-          !(change.date === device.purchase.date && change.status === 'active'),
-      )
-      .map(({ date, status }) => ({
-        type: status,
-        date,
-        price: null,
-      })),
-    ...(device.sale ? [{ type: 'sale' as const, ...device.sale }] : []),
-  ];
-}
-
 const today = formatDate();
 const { records, bars, first, last } = timelineLayout(devices, today);
 const groups = Map.groupBy(
@@ -39,10 +22,11 @@ const groups = Map.groupBy(
   (row) => row.category,
 );
 const timeline = devices
-  .flatMap((device, index) =>
-    events(device).map((event, order) => ({ ...event, index, order })),
-  )
-  .sort((a, b) => b.date.localeCompare(a.date) || b.order - a.order);
+  .flatMap(({ purchase, sale }, index) => [
+    { index, type: 'purchase' as const, ...purchase },
+    ...(sale ? [{ index, type: 'sale' as const, ...sale }] : []),
+  ])
+  .sort((a, b) => b.date.localeCompare(a.date) || b.type.localeCompare(a.type));
 const byYear = Map.groupBy(timeline, (event) => formatDate(event.date, 'year'));
 const clientDevices: TimelineDevice[] = devices.map(
   ({ purchase, sale, history }) => ({
@@ -200,46 +184,34 @@ const clientDevices: TimelineDevice[] = devices.map(
   <div class="md:hidden">
     {Array.from(byYear, ([year, entries]) => (
       <section class="mb-5">
-        <h3 class="border-b border-border pb-2 font-semibold">{year}</h3>
-        <ul class="divide-y divide-border">
+        <h3 class="pb-2 font-semibold">{year}</h3>
+        <ul>
           {entries.map(({ index, date, type, price }) => {
             const device = devices[index]!;
-            const record = records[index]!;
-            const summary =
-              type === 'sale' ||
-              (type === 'purchase' && record.ownership === 'owned');
+            const detail = type === 'sale' ? bars[index]!.summary : device.note;
             return (
-              <li class="grid grid-cols-[3.75rem_1fr] gap-2 py-3 text-sm leading-6">
-                <div class="text-muted-foreground tabular-nums">
-                  <time datetime={date}>{formatDate(date, 'short')}</time>
-                </div>
-                <div class="min-w-0">
-                  <div class="flex flex-wrap items-center gap-x-2">
-                    <span
-                      class="state"
-                      data-usage={type === 'purchase' ? 'active' : type}
-                    >
-                      {labels[type]}
-                    </span>
-                    {price !== null && (
-                      <span class="tabular-nums">{formatCurrency(price)}</span>
-                    )}
-                  </div>
-                  <p class="font-medium wrap-anywhere">{device.title}</p>
-                  {summary && (
-                    <p
-                      class="text-xs leading-6 text-muted-foreground tabular-nums"
-                      data-summary={index}
-                    >
-                      {bars[index]!.summary}
-                    </p>
-                  )}
-                  {summary && device.note && (
-                    <p class="mt-1 text-xs leading-5 text-muted-foreground">
-                      {device.note}
-                    </p>
-                  )}
-                </div>
+              <li class="grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-baseline gap-x-2 gap-y-1 py-2.5 text-sm leading-5">
+                <time
+                  class="text-muted-foreground tabular-nums"
+                  datetime={date}
+                >
+                  {formatDate(date, 'short')}
+                </time>
+                <span class="text-muted-foreground">{labels[type]}</span>
+                <span class="font-medium wrap-anywhere">{device.title}</span>
+                {price !== null && (
+                  <span class="whitespace-nowrap text-muted-foreground tabular-nums">
+                    {formatCurrency(price)}
+                  </span>
+                )}
+                {detail && (
+                  <span
+                    class="col-span-3 col-start-2 row-start-2 text-xs wrap-anywhere text-muted-foreground tabular-nums"
+                    data-summary={type === 'sale' ? index : undefined}
+                  >
+                    {detail}
+                  </span>
+                )}
               </li>
             );
           })}
@@ -295,12 +267,6 @@ const clientDevices: TimelineDevice[] = devices.map(
     width: 1rem;
     height: 0.75rem;
     border-radius: 9999px;
-  }
-  .state {
-    color: var(--muted-foreground);
-  }
-  .state[data-usage='active'] {
-    color: var(--accent-foreground);
   }
   .key[data-usage='active'],
   .range :global([data-usage='active']) {
