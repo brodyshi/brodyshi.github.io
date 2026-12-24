@@ -1,6 +1,7 @@
 import { type CollectionEntry, getCollection } from 'astro:content';
 
 import { config } from '../config';
+import { formatDate } from './format';
 
 export type Post = CollectionEntry<'posts'>;
 
@@ -52,39 +53,8 @@ export function getTags(posts: Post[]) {
     );
 }
 
-const yearFormatter = new Intl.DateTimeFormat('en', {
-  year: 'numeric',
-  timeZone: config.timezone,
-});
-const dateFormatter = new Intl.DateTimeFormat(config.language, {
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-  timeZone: config.timezone,
-});
-const shortDateFormatter = new Intl.DateTimeFormat(config.language, {
-  month: '2-digit',
-  day: '2-digit',
-  timeZone: config.timezone,
-});
-
-export function formatYear(date: Date | string) {
-  return yearFormatter.format(new Date(date));
-}
-
 export function groupByYear(posts: Post[]) {
-  const groups = new Map<string, Post[]>();
-  for (const post of posts) {
-    const year = formatYear(post.data.published);
-    const entries = groups.get(year);
-    if (entries) entries.push(post);
-    else groups.set(year, [post]);
-  }
-  return [...groups.entries()].sort(([a], [b]) => Number(b) - Number(a));
-}
-
-export function formatDate(date: Date | string, short = false) {
-  return (short ? shortDateFormatter : dateFormatter)
-    .format(new Date(date))
-    .replaceAll('/', '-');
+  return [
+    ...Map.groupBy(posts, (post) => formatDate(post.data.published, 'year')),
+  ].sort(([a], [b]) => Number(b) - Number(a));
 }

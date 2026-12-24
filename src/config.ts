@@ -5,8 +5,9 @@ export const config = {
   language: 'zh-CN',
   locale: 'zh_CN',
   timezone: 'Asia/Shanghai',
+  currency: 'CNY',
   github: 'https://github.com/brodyshi',
-  nav: ['home', 'posts', 'tags', 'about'],
+  nav: ['home', 'posts', 'tags', 'setup', 'about'],
   pages: {
     home: {
       href: '/',
@@ -48,6 +49,27 @@ export const config = {
       title: `${name} · 标签`,
       description: `与 ${name} 相关的文章。`,
     }),
+    setup: {
+      href: '/setup/',
+      title: '配置',
+      description: '日常使用的设备和软件。',
+      intro: '工欲善其事，必先利其器。',
+      devices: {
+        heading: '设备',
+        timeline: '物品持有时间轴',
+        active: '在用',
+        standby: '备用',
+        idle: '吃灰',
+        owned: '持有',
+        sold: '已卖出',
+        purchase: '购买',
+        sale: '卖出',
+        accessibleName: (title: string, ...details: string[]) =>
+          [title, ...details].join('，'),
+        summary: (days: number, daily: string | null) =>
+          daily === null ? `持有 ${days} 天` : `持有 ${days} 天 ${daily}/天`,
+      },
+    },
     about: {
       href: '/about/',
       title: '关于',

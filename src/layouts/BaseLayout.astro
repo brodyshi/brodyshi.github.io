@@ -2,6 +2,7 @@
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { config } from '../config';
+import { formatTimestamp } from '../utils/format';
 
 import 'vitepress/dist/client/theme-default/styles/vars.css';
 import '../styles/global.css';
@@ -26,6 +27,10 @@ const {
 const pageTitle = title || config.name;
 const canonical = new URL(Astro.url.pathname, config.url).href;
 const image = new URL('/og.jpg', config.url).href;
+const publishedTime = post ? formatTimestamp(post.published) : undefined;
+const modifiedTime = post
+  ? formatTimestamp(post.updated ?? post.published)
+  : undefined;
 const structuredData = post
   ? {
       '@context': 'https://schema.org',
@@ -34,8 +39,8 @@ const structuredData = post
       description,
       mainEntityOfPage: canonical,
       url: canonical,
-      datePublished: post.published.toISOString(),
-      dateModified: (post.updated ?? post.published).toISOString(),
+      datePublished: publishedTime,
+      dateModified: modifiedTime,
       author: {
         '@type': 'Person',
         name: config.author,
@@ -94,14 +99,8 @@ const structuredData = post
     />
     {post && (
       <>
-        <meta
-          property="article:published_time"
-          content={post.published.toISOString()}
-        />
-        <meta
-          property="article:modified_time"
-          content={(post.updated ?? post.published).toISOString()}
-        />
+        <meta property="article:published_time" content={publishedTime} />
+        <meta property="article:modified_time" content={modifiedTime} />
       </>
     )}
     <meta name="twitter:card" content="summary_large_image" />

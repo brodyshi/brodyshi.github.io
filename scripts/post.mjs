@@ -6,6 +6,8 @@ import { cancel, intro, isCancel, outro, text } from '@clack/prompts';
 import { format, resolveConfig } from 'prettier';
 import { stringify } from 'yaml';
 
+import { formatTimestamp } from '../src/utils/format.ts';
+
 const usage = `
 Usage
   pnpm post
@@ -34,26 +36,6 @@ function validateFilename(name) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name)) {
     return 'Use lowercase letters, digits, and single hyphens between words.';
   }
-}
-
-function formatTimestamp(date) {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat('en', {
-      timeZone: 'Asia/Shanghai',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hourCycle: 'h23',
-      timeZoneName: 'longOffset',
-    })
-      .formatToParts(date)
-      .map(({ type, value }) => [type, value]),
-  );
-  const offset = parts.timeZoneName.replace('GMT', '') || 'Z';
-  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}:${parts.second}${offset}`;
 }
 
 async function main() {

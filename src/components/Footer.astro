@@ -2,9 +2,9 @@
 import { IconBrandGithub, IconRss } from '@tabler/icons-astro';
 
 import { config } from '../config';
-import { formatYear } from '../utils/posts';
+import { formatDate } from '../utils/format';
 
-const year = formatYear(new Date());
+const year = formatDate(new Date(), 'year');
 ---
 
 <footer class="layout">

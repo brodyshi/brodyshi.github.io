@@ -33,6 +33,7 @@ const posts = await getPosts();
     <PostList
       posts={posts.slice(0, config.pages.home.postLimit)}
       heading="h3"
+      divided={false}
     />
     {posts.length > config.pages.home.postLimit && (
       <a href={config.pages.posts.href} class="button px-0">

@@ -1,0 +1,136 @@
+{
+  "$schema": "./devices.schema.json",
+  "devices": [
+    {
+      "category": "电脑",
+      "title": "暗影精灵 5 Air i7-9750H 16GB + 1TB",
+      "note": "屏幕 240Hz，显卡 RTX2060 6GB",
+      "purchase": {
+        "date": "2020-04-01",
+        "price": 9999
+      },
+      "history": [
+        {
+          "date": "2022-03-02",
+          "status": "standby"
+        }
+      ]
+    },
+    {
+      "category": "电脑",
+      "title": "MacBook Pro 16\" 2019 i7-9750H 32GB + 512GB",
+      "purchase": {
+        "date": "2022-03-02",
+        "price": 18999
+      },
+      "sale": {
+        "date": "2026-08-12",
+        "price": 3212
+      },
+      "history": [
+        {
+          "date": "2026-03-02",
+          "status": "idle"
+        }
+      ]
+    },
+    {
+      "category": "电脑",
+      "title": "MacBook Pro 16\" 2021 M1 Pro 32GB + 512GB",
+      "note": "主力电脑",
+      "purchase": {
+        "date": "2026-05-21",
+        "price": 5705
+      }
+    },
+    {
+      "category": "显示器",
+      "title": "Dell U2724D 27\" 2K 120Hz",
+      "note": "通过 DisplayPort 连接 MacBook Pro",
+      "purchase": {
+        "date": "2024-06-02",
+        "price": 2385.05
+      }
+    },
+    {
+      "category": "键盘",
+      "title": "Logitech MX Mechanical Mini",
+      "note": "蓝牙通道 1 连接 MacBook Pro",
+      "purchase": {
+        "date": "2026-02-08",
+        "price": 615.62
+      }
+    },
+    {
+      "category": "鼠标",
+      "title": "Logitech M590",
+      "note": "蓝牙通道 1 连接 MacBook Pro",
+      "purchase": {
+        "date": "2020-11-11",
+        "price": 141.55
+      }
+    },
+    {
+      "category": "手机",
+      "title": "iPhone 12 128GB",
+      "purchase": {
+        "date": "2020-11-14",
+        "price": 5999
+      },
+      "sale": {
+        "date": "2026-08-26",
+        "price": 700
+      },
+      "history": [
+        {
+          "date": "2026-08-18",
+          "status": "idle"
+        }
+      ]
+    },
+    {
+      "category": "手机",
+      "title": "iPhone 17 512GB",
+      "purchase": {
+        "date": "2026-08-14",
+        "price": 7999
+      }
+    },
+    {
+      "category": "手表",
+      "title": "Apple Watch Series 7",
+      "purchase": {
+        "date": "2022-05-08",
+        "price": 2899
+      },
+      "history": [
+        {
+          "date": "2025-10-01",
+          "status": "idle"
+        },
+        {
+          "date": "2026-06-15",
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "category": "耳机",
+      "title": "Ola Friend",
+      "note": "3 周年礼物",
+      "purchase": {
+        "date": "2025-03-02",
+        "price": 0
+      }
+    },
+    {
+      "category": "运动相机",
+      "title": "DJI Osmo Action 4 全能套装",
+      "note": "耐寒长续航电池 × 3，电池收纳盒，1.5 米延长杆，横竖拍保护框，快拆转换件 × 2，曲面粘接底座",
+      "purchase": {
+        "date": "2024-09-02",
+        "price": 2698
+      }
+    }
+  ]
+}

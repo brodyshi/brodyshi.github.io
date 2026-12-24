@@ -1,0 +1,68 @@
+---
+import DevicesTimeline from '../components/DevicesTimeline.astro';
+import Prose from '../components/Prose.astro';
+import { config } from '../config';
+import { Content } from '../content/pages/setup.md';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title={config.pages.setup.title}
+  description={config.pages.setup.description}
+>
+  <h1 class="mb-3 text-3xl font-bold tracking-tight wrap-anywhere sm:text-4xl">
+    {config.pages.setup.title}
+  </h1>
+  <p class="text-muted-foreground">{config.pages.setup.intro}</p>
+  <DevicesTimeline />
+  <Prose>
+    <div class="setup">
+      <Content />
+    </div>
+  </Prose>
+</BaseLayout>
+
+<style>
+  @reference '../styles/global.css';
+
+  .setup :global(h2) {
+    @apply mt-8 mb-3 border-0 p-0 text-xl;
+  }
+
+  .setup :global(h2 .header-anchor) {
+    top: 0;
+  }
+
+  .setup :global(ul) {
+    @apply m-0 list-none p-0;
+  }
+
+  .setup :global(h3) {
+    @apply mt-5 mb-2 text-base;
+  }
+
+  .setup > :global(ul > li) {
+    @apply grid grid-cols-[5rem_1fr] items-baseline leading-7 sm:grid-cols-[6rem_1fr];
+  }
+
+  .setup > :global(ul > li:has(ul)) {
+    @apply sm:grid-cols-[6rem_13rem_1fr];
+  }
+
+  .setup :global(strong) {
+    @apply text-sm font-normal text-muted-foreground;
+  }
+
+  .setup :global(li ul) {
+    @apply col-start-2 flex flex-wrap gap-x-4 overflow-hidden text-sm leading-6 text-muted-foreground sm:col-start-3;
+  }
+
+  .setup :global(li ul li) {
+    @apply relative m-0;
+  }
+
+  .setup :global(li ul li + li::before) {
+    content: '·';
+    @apply absolute -left-2.5;
+  }
+</style>
