@@ -1,7 +1,7 @@
 import rss from '@astrojs/rss';
 
 import { config } from '../config';
-import { renderFeedContent } from '../utils/markdown';
+import { renderMarkdown } from '../utils/markdown';
 import { getPosts, postUrl } from '../utils/posts';
 
 export async function GET() {
@@ -18,7 +18,7 @@ export async function GET() {
         pubDate: post.data.published,
         link: postUrl(post.id),
         categories: post.data.tags,
-        content: await renderFeedContent(
+        content: await renderMarkdown(
           post.body ?? '',
           new URL(postUrl(post.id), config.url).href,
         ),

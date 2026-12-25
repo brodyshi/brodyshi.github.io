@@ -7,7 +7,7 @@ export const config = {
   timezone: 'Asia/Shanghai',
   currency: 'CNY',
   github: 'https://github.com/brodyshi',
-  nav: ['home', 'posts', 'tags', 'setup', 'about'],
+  nav: ['home', 'posts', 'tags', 'words', 'setup', 'about'],
   pages: {
     home: {
       href: '/',
@@ -49,11 +49,15 @@ export const config = {
       title: `${name} · 标签`,
       description: `与 ${name} 相关的文章。`,
     }),
+    words: {
+      href: '/words/',
+      title: '只言',
+      description: '文章本天成，妙手偶得之。',
+    },
     setup: {
       href: '/setup/',
       title: '配置',
-      description: '日常使用的设备和软件。',
-      intro: '工欲善其事，必先利其器。',
+      description: '工欲善其事，必先利其器。',
       devices: {
         heading: '设备',
         timeline: '物品持有时间轴',
