@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "$schema": { "const": "./words.schema.json" },
+    "words": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "published": { "type": "string", "format": "date-time" },
+          "content": {
+            "type": "string",
+            "pattern": "\\S",
+            "description": "Markdown text."
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string", "pattern": "\\S" },
+              "url": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https?://"
+              }
+            },
+            "required": ["name"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["published", "content"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["words"],
+  "additionalProperties": false
+}

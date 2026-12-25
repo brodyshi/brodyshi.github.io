@@ -357,7 +357,7 @@ function rehypeAbsoluteUrls({ baseUrl }: { baseUrl: string }) {
   };
 }
 
-export async function renderFeedContent(
+export async function renderMarkdown(
   source: string,
   baseUrl: string = config.url,
 ) {

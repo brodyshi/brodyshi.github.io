@@ -27,13 +27,14 @@ function dateParts(date: Date) {
 
 export function formatDate(
   value: Date | string = new Date(),
-  format: 'full' | 'short' | 'year' = 'full',
+  format: 'full' | 'short' | 'year' | 'datetime' = 'full',
 ) {
   // Calendar dates already represent a local day and must not shift time zones.
-  const date =
+  const { date, time } =
     typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
-      ? value
-      : dateParts(new Date(value)).date;
+      ? { date: value, time: '00:00' }
+      : dateParts(new Date(value));
+  if (format === 'datetime') return `${date} ${time.slice(0, 5)}`;
   if (format === 'year') return date.slice(0, 4);
   if (format === 'short') return date.slice(5);
   return date;

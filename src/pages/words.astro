@@ -1,0 +1,61 @@
+---
+import { IconArrowUpRight } from '@tabler/icons-astro';
+
+import { config } from '../config';
+import data from '../data/words.json';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatDate } from '../utils/format';
+
+interface Word {
+  published: string;
+  content: string;
+  source?: { name: string; url?: string };
+}
+
+const page = config.pages.words;
+const words: Word[] = data.words.toSorted(
+  (a, b) => Date.parse(b.published) - Date.parse(a.published),
+);
+---
+
+<BaseLayout title={page.title} description={page.description}>
+  <h1 class="mb-3 text-3xl font-bold tracking-tight wrap-anywhere sm:text-4xl">
+    {page.title}
+  </h1>
+  <p class="mb-8 text-muted-foreground">{page.description}</p>
+  <ol class="space-y-10">
+    {words.map(({ published, content, source }) => (
+      <li class="space-y-2">
+        <time
+          datetime={published}
+          class="block text-[13px] text-muted-foreground tabular-nums"
+        >
+          {formatDate(published, 'datetime')}
+        </time>
+        <p class="leading-7 wrap-anywhere whitespace-pre-line">{content}</p>
+        {source && (
+          <div class="text-xs leading-relaxed wrap-anywhere text-muted-foreground">
+            --{' '}
+            {source.url ? (
+              <a
+                href={source.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="link hover:text-accent-foreground hover:underline focus-visible:text-accent-foreground"
+              >
+                {source.name}
+                <IconArrowUpRight
+                  class="inline align-text-bottom"
+                  size={14}
+                  aria-hidden="true"
+                />
+              </a>
+            ) : (
+              source.name
+            )}
+          </div>
+        )}
+      </li>
+    ))}
+  </ol>
+</BaseLayout>
