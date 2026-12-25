@@ -26,35 +26,38 @@ const words: Word[] = data.words.toSorted(
   <ol class="space-y-10">
     {words.map(({ published, content, source }) => (
       <li class="space-y-2">
+        <p class="leading-7 wrap-anywhere">
+          <span class="whitespace-pre-line">{content}</span>
+          {source && (
+            <span class="text-sm text-muted-foreground">
+              {' '}
+              --&nbsp;
+              {source.url ? (
+                <a
+                  href={source.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="link hover:text-accent-foreground hover:underline focus-visible:text-accent-foreground"
+                >
+                  {source.name}
+                  <IconArrowUpRight
+                    class="inline align-text-bottom"
+                    size={14}
+                    aria-hidden="true"
+                  />
+                </a>
+              ) : (
+                source.name
+              )}
+            </span>
+          )}
+        </p>
         <time
           datetime={published}
-          class="block text-[13px] text-muted-foreground tabular-nums"
+          class="block text-xs text-muted-foreground tabular-nums"
         >
           {formatDate(published, 'datetime')}
         </time>
-        <p class="leading-7 wrap-anywhere whitespace-pre-line">{content}</p>
-        {source && (
-          <div class="text-xs leading-relaxed wrap-anywhere text-muted-foreground">
-            --{' '}
-            {source.url ? (
-              <a
-                href={source.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="link hover:text-accent-foreground hover:underline focus-visible:text-accent-foreground"
-              >
-                {source.name}
-                <IconArrowUpRight
-                  class="inline align-text-bottom"
-                  size={14}
-                  aria-hidden="true"
-                />
-              </a>
-            ) : (
-              source.name
-            )}
-          </div>
-        )}
       </li>
     ))}
   </ol>
