@@ -52,7 +52,7 @@ export const config = {
     words: {
       href: '/words/',
       title: '只言',
-      description: '文章本天成，妙手偶得之。',
+      description: '只言片语。',
     },
     setup: {
       href: '/setup/',
