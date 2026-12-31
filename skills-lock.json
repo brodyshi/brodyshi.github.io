@@ -1,4 +1,12 @@
 {
-  "skills": {},
+  "skills": {
+    "chinese-writing-style-guide": {
+      "commit": "a58d35b79b93318368f9dc6bfb6aeadaab997bf0",
+      "computedHash": "b2d14731856b84c71bdc23c03dc97b83dba93327a9eb0b86b57ac66f7113ed49",
+      "skillPath": "skills/chinese-writing-style-guide/SKILL.md",
+      "source": "brodyshi/skills",
+      "sourceType": "github"
+    }
+  },
   "version": 2
 }
